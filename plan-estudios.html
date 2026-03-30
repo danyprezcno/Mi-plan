@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudia">
+<title>Plan de Estudios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d14;
+  --s1: #14141f;
+  --s2: #1e1e2e;
+  --border: #2e2e45;
+  --accent: #6366f1;
+  --accent2: #a78bfa;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --pink: #f472b6;
+  --text: #e2e2f0;
+  --muted: #5a5a7a;
+  --safe-top: env(safe-area-inset-top,0px);
+  --safe-bot: env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:'Fraunces',serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;
+  padding-bottom:calc(80px + var(--safe-bot));
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  opacity:.4;
+}
+button{font-family:'Fraunces',serif;cursor:pointer;border:none;background:none;}
+input,select{font-family:'DM Mono',monospace;}
+::-webkit-scrollbar{display:none}
+
+/* SPLASH */
+#splash{
+  position:fixed;inset:0;z-index:9999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;
+  transition:opacity .5s ease;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-icon{font-size:3.5rem;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.splash-t{font-size:1.4rem;font-weight:900;color:var(--accent2)}
+.splash-s{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.1em}
+
+/* TOPBAR */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  padding:calc(var(--safe-top) + .85rem) 1.25rem .85rem;
+  background:rgba(13,13,20,.93);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-logo{font-size:.9rem;font-weight:900;color:var(--accent2);letter-spacing:-.01em}
+.topbar-logo span{color:var(--muted)}
+.topbar-right{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);text-align:right;line-height:1.6}
+
+/* PROGRESS STRIP */
+.pstrip{
+  position:fixed;top:calc(var(--safe-top) + 48px);left:0;right:0;z-index:199;
+  background:var(--s1);border-bottom:1px solid var(--border);
+  padding:.55rem 1.25rem;
+}
+.ptrack{height:3px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:.35rem}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.pstats{display:flex;gap:1rem;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted)}
+.pstats strong{color:var(--accent2)}
+
+/* APP */
+.app{padding-top:calc(var(--safe-top) + 102px)}
+.view{display:none}
+.view.active{display:block}
+
+/* =================== HOME =================== */
+.home-hero{
+  padding:1.5rem 1.25rem 1.25rem;
+  background:linear-gradient(160deg,rgba(99,102,241,.08),transparent 70%);
+  border-bottom:1px solid var(--border);
+}
+.home-eyebrow{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.35rem}
+.home-h1{font-size:1.7rem;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-bottom:.5rem}
+.home-h1 em{color:var(--accent2);font-style:italic}
+.home-sub{font-size:.82rem;color:var(--muted);line-height:1.6;font-family:'DM Mono',monospace}
+
+.home-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:1rem 1.25rem}
+.hsc{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:.85rem .7rem;text-align:center}
+.hsc-v{font-family:'DM Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--accent2)}
+.hsc-l{font-size:.62rem;color:var(--muted);margin-top:.2rem;font-family:'DM Mono',monospace;line-height:1.3}
+
+/* Today study card */
+.today-sec{padding:0 1.25rem 1.25rem}
+.sec-lbl{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.65rem;display:flex;align-items:center;gap:.5rem}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.today-study-card{
+  background:var(--s1);border:1px solid var(--accent);border-radius:14px;
+  padding:1.25rem;box-shadow:0 0 28px rgba(99,102,241,.1);
+}
+.tsc-phase{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--accent);margin-bottom:.3rem}
+.tsc-title{font-size:1.05rem;font-weight:700;margin-bottom:.4rem}
+.tsc-topic{font-size:.82rem;color:var(--muted);margin-bottom:.85rem;line-height:1.5;font-family:'DM Mono',monospace}
+.tsc-resources{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.85rem}
+.tsc-resource{
+  display:flex;align-items:center;gap:.6rem;
+  background:var(--s2);border-radius:8px;padding:.5rem .7rem;
+  font-size:.75rem;font-family:'DM Mono',monospace;color:var(--muted);
+}
+.res-icon{font-size:1rem;flex-shrink:0}
+.res-name{flex:1;color:var(--text)}
+.res-type{font-size:.6rem;padding:.15rem .4rem;border-radius:4px;flex-shrink:0}
+.rt-free{background:rgba(52,211,153,.15);color:var(--green)}
+.rt-paid{background:rgba(251,191,36,.15);color:var(--amber)}
+.rt-doc{background:rgba(96,165,250,.15);color:var(--blue)}
+.tsc-cta{width:100%;padding:.75rem;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;transition:all .2s}
+.tsc-cta:active{transform:scale(.97);background:#4f46e5}
+
+/* Phase pills */
+.phase-pills{display:flex;gap:.5rem;padding:0 1.25rem 1rem;overflow-x:auto;padding-bottom:.5rem}
+.phase-pill{
+  font-family:'DM Mono',monospace;font-size:.62rem;
+  padding:.35rem .85rem;border-radius:99px;border:1px solid var(--border);
+  color:var(--muted);white-space:nowrap;transition:all .2s;flex-shrink:0;
+}
+.phase-pill.active{border-color:var(--accent);color:var(--accent);background:rgba(99,102,241,.1)}
+
+/* =================== ESTUDIAR (BROWSE) =================== */
+.browse-view{padding:1rem 1.25rem 2rem}
+
+.module-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:.7rem;overflow:hidden;
+  transition:border-color .2s;
+}
+.module-card.current{border-color:var(--accent)}
+.module-card.done{border-color:rgba(52,211,153,.35)}
+
+.mc-header{display:flex;align-items:center;gap:.75rem;padding:1rem;cursor:pointer;user-select:none}
+.mc-emoji{font-size:1.3rem;flex-shrink:0;width:32px;text-align:center}
+.mc-info{flex:1;min-width:0}
+.mc-title{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-sub{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:.15rem}
+.mc-badge{
+  font-family:'DM Mono',monospace;font-size:.58rem;
+  padding:.2rem .5rem;border-radius:99px;flex-shrink:0;
+}
+
+.mc-body{display:none;border-top:1px solid var(--border)}
+.module-card.open .mc-body{display:block}
+
+/* Lesson rows */
+.lesson-row{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.8rem 1rem;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;
+}
+.lesson-row:last-child{border-bottom:none}
+.lesson-row:active{background:var(--s2)}
+.lesson-row.done{opacity:.55}
+
+.lr-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;transition:all .2s}
+.lesson-row.done .lr-check{background:var(--green);border-color:var(--green);color:#000}
+
+.lr-info{flex:1;min-width:0}
+.lr-title{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-meta{display:flex;gap:.4rem;margin-top:.2rem;flex-wrap:wrap}
+.lr-tag{font-family:'DM Mono',monospace;font-size:.56rem;padding:.1rem .35rem;border-radius:4px}
+.tag-video{background:rgba(248,113,113,.15);color:var(--red)}
+.tag-doc{background:rgba(96,165,250,.15);color:var(--blue)}
+.tag-practice{background:rgba(52,211,153,.15);color:var(--green)}
+.tag-course{background:rgba(167,139,250,.15);color:var(--accent2)}
+.tag-free{background:rgba(52,211,153,.1);color:var(--green)}
+.tag-paid{background:rgba(251,191,36,.1);color:var(--amber)}
+.lr-time{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--muted);flex-shrink:0}
+
+/* =================== LESSON MODAL =================== */
+.lesson-modal{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.lesson-modal.open{opacity:1;pointer-events:all}
+.lm-sheet{
+  background:var(--s1);
+  border-top-left-radius:22px;border-top-right-radius:22px;
+  border-top:1px solid var(--border);
+  padding:1.25rem 1.25rem calc(1.25rem + var(--safe-bot));
+  max-height:90vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .38s cubic-bezier(.34,1.2,.64,1);
+}
+.lesson-modal.open .lm-sheet{transform:translateY(0)}
+
+.lm-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto .85rem}
+.lm-phase{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--accent);margin-bottom:.25rem}
+.lm-title{font-size:1.15rem;font-weight:900;margin-bottom:.25rem;letter-spacing:-.02em}
+.lm-time{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);margin-bottom:1rem}
+
+.lm-section{margin-bottom:1.1rem}
+.lm-sec-title{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.lm-sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.lm-desc{font-size:.83rem;color:var(--muted);line-height:1.7;font-family:'DM Mono',monospace}
+
+/* Resource cards in modal */
+.res-card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:12px;padding:.9rem;margin-bottom:.5rem;
+}
+.rc-top{display:flex;align-items:flex-start;gap:.7rem;margin-bottom:.5rem}
+.rc-icon{font-size:1.4rem;flex-shrink:0}
+.rc-info{flex:1}
+.rc-name{font-size:.88rem;font-weight:700;margin-bottom:.15rem}
+.rc-url{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--accent);word-break:break-all}
+.rc-desc{font-size:.75rem;color:var(--muted);line-height:1.5;font-family:'DM Mono',monospace;margin-top:.35rem}
+.rc-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem}
+
+/* Objective list */
+.obj-item{display:flex;align-items:flex-start;gap:.6rem;padding:.35rem 0;font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);line-height:1.5}
+.obj-dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);flex-shrink:0;margin-top:.5rem}
+
+/* Practice box */
+.practice-box{
+  background:rgba(52,211,153,.05);border:1px solid rgba(52,211,153,.2);
+  border-radius:12px;padding:1rem;
+}
+.pb-label{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--green);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem}
+.pb-text{font-size:.8rem;color:var(--muted);line-height:1.6;font-family:'DM Mono',monospace}
+
+/* Complete button */
+.lm-done-btn{
+  width:100%;padding:1rem;border-radius:12px;
+  font-weight:700;font-size:.9rem;margin-top:1rem;transition:all .2s;
+}
+.lm-done-btn.not-done{background:var(--accent);color:#fff}
+.lm-done-btn.is-done{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.lm-done-btn:active{transform:scale(.97)}
+
+/* =================== RECURSOS =================== */
+.resources-view{padding:1rem 1.25rem 2rem}
+.res-group{margin-bottom:1.5rem}
+.rg-title{font-size:1rem;font-weight:700;margin-bottom:.75rem}
+.rg-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;margin-bottom:.5rem;
+  display:flex;align-items:flex-start;gap:.75rem;
+}
+.rgc-icon{font-size:1.5rem;flex-shrink:0}
+.rgc-info{}
+.rgc-name{font-size:.9rem;font-weight:700;margin-bottom:.2rem}
+.rgc-url{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--accent);margin-bottom:.3rem;word-break:break-all}
+.rgc-desc{font-size:.75rem;color:var(--muted);line-height:1.5;font-family:'DM Mono',monospace}
+.rgc-tags{display:flex;gap:.3rem;margin-top:.4rem;flex-wrap:wrap}
+.rgc-tag{font-family:'DM Mono',monospace;font-size:.58rem;padding:.15rem .4rem;border-radius:4px}
+
+/* =================== BOTTOM NAV =================== */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(13,13,20,.96);backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:.45rem 0 calc(.45rem + var(--safe-bot));
+  display:flex;justify-content:space-around;
+}
+.bn-item{
+  display:flex;flex-direction:column;align-items:center;gap:.15rem;
+  padding:.3rem .75rem;border-radius:10px;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.56rem;
+  transition:all .2s;flex:1;
+}
+.bn-item.active{color:var(--accent2)}
+.bn-icon{font-size:1.2rem;line-height:1}
+
+/* TOAST */
+.toast{
+  position:fixed;top:calc(var(--safe-top) + 56px);left:1rem;right:1rem;z-index:9998;
+  background:var(--s1);border:1px solid var(--accent);border-radius:14px;
+  padding:.9rem 1.1rem;box-shadow:0 8px 32px rgba(0,0,0,.5);
+  transform:translateY(-130%);opacity:0;
+  transition:all .35s cubic-bezier(.34,1.2,.64,1);
+  display:flex;align-items:center;gap:.7rem;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-body{}
+.toast-title{font-weight:700;color:var(--accent2);font-size:.85rem}
+.toast-msg{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:.1rem}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-icon">📚</div>
+  <div class="splash-t">Plan de Estudios</div>
+  <div class="splash-s">20 semanas · Python · IA · Inversión</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-logo">estudio<span>.</span>plan</div>
+  <div class="topbar-right">
+    <div id="ct">--:--</div>
+    <div id="cd" style="font-size:.58rem"></div>
+  </div>
+</header>
+
+<div class="pstrip">
+  <div class="ptrack"><div class="pfill" id="pfill" style="width:0%"></div></div>
+  <div class="pstats">
+    <span><strong id="pdone">0</strong> lecciones ✓</span>
+    <span><strong id="ppct">0%</strong> completado</span>
+    <span>Racha: <strong id="pstreak">0</strong>🔥</span>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="home-eyebrow">Tu camino de aprendizaje</div>
+      <h1 class="home-h1">Estudia con<br><em>propósito</em></h1>
+      <p class="home-sub">Cada lección tiene su recurso exacto, gratuito o de pago, con el enlace directo donde estudiarlo.</p>
+    </div>
+
+    <div class="home-stats">
+      <div class="hsc"><div class="hsc-v" id="hs1">0</div><div class="hsc-l">Lecciones completadas</div></div>
+      <div class="hsc"><div class="hsc-v" id="hs2">0🔥</div><div class="hsc-l">Racha de días</div></div>
+      <div class="hsc"><div class="hsc-v" id="hs3">0</div><div class="hsc-l">Módulos activos</div></div>
+    </div>
+
+    <div class="today-sec">
+      <div class="sec-lbl">Lección de hoy</div>
+      <div class="today-study-card">
+        <div class="tsc-phase" id="tsc-phase">Módulo 1 · Día 1</div>
+        <div class="tsc-title" id="tsc-title">Cargando...</div>
+        <div class="tsc-topic" id="tsc-topic"></div>
+        <div class="tsc-resources" id="tsc-resources"></div>
+        <button class="tsc-cta" onclick="goToCurrentLesson()">Abrir lección completa →</button>
+      </div>
+    </div>
+
+    <div class="today-sec" style="padding-top:0">
+      <div class="sec-lbl">Tu ruta de aprendizaje</div>
+      <div class="phase-pills" id="phase-pills"></div>
+    </div>
+  </div>
+
+  <!-- ESTUDIAR -->
+  <div class="view" id="view-browse">
+    <div class="browse-view" id="browse-content"></div>
+  </div>
+
+  <!-- RECURSOS -->
+  <div class="view" id="view-resources">
+    <div class="resources-view" id="resources-content"></div>
+  </div>
+
+</div>
+
+<!-- Lesson modal -->
+<div class="lesson-modal" id="lesson-modal" onclick="closeModal(event)">
+  <div class="lm-sheet">
+    <div class="lm-handle"></div>
+    <div class="lm-phase" id="lm-phase"></div>
+    <div class="lm-title" id="lm-title"></div>
+    <div class="lm-time" id="lm-time"></div>
+    <div id="lm-body"></div>
+    <button class="lm-done-btn" id="lm-done-btn" onclick="toggleLessonDone()"></button>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="bn-item active" id="nav-home" onclick="nav('home')"><span class="bn-icon">🏠</span>Inicio</button>
+  <button class="bn-item" id="nav-browse" onclick="nav('browse')"><span class="bn-icon">📖</span>Estudiar</button>
+  <button class="bn-item" id="nav-resources" onclick="nav('resources')"><span class="bn-icon">🔗</span>Recursos</button>
+</nav>
+
+<div class="toast" id="toast">
+  <span id="toast-icon" style="font-size:1.3rem">✅</span>
+  <div class="toast-body">
+    <div class="toast-title" id="toast-title"></div>
+    <div class="toast-msg" id="toast-msg"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CURRICULUM DATA
+   ============================================================ */
+const CURRICULUM = [
+  {
+    id:1, emoji:'🐍', title:'Fundamentos de Python',
+    phase:'Fase 1 — Python Base', color:'blue',
+    lessons:[
+      {
+        id:'1-1', title:'Instalar Python y VS Code', time:'45 min',
+        topic:'Preparar tu entorno de desarrollo profesional desde cero.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #1',url:'youtube.com/c/PíldorasInformáticas',desc:'El mejor canal en español para aprender Python desde cero. Empieza por la lista "Curso Python desde 0".',type:'free'},
+          {icon:'📄',name:'Documentación oficial python.org',url:'python.org/downloads',desc:'Descarga directa del instalador. Elige la versión 3.12 o superior.',type:'doc'},
+          {icon:'🛠️',name:'VS Code — code.visualstudio.com',url:'code.visualstudio.com',desc:'Editor gratuito de Microsoft. Instala la extensión "Python" de Microsoft una vez dentro.',type:'free'},
+        ],
+        objectives:['Python 3.12 instalado y funcionando','VS Code configurado con extensión Python','Ejecutar tu primer print("Hola mundo")'],
+        practice:'Escribe un programa que muestre tu nombre, tu edad y tu objetivo con Python. Usa tres líneas print() separadas.'
+      },
+      {
+        id:'1-2', title:'Variables y tipos de datos', time:'1h',
+        topic:'Variables, int, float, str, bool. La base de todo programa.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #2 y #3',url:'youtube.com/c/PíldorasInformáticas',desc:'Vídeos 2 y 3 de la lista de Python. Explican variables y tipos con ejemplos muy claros.',type:'free'},
+          {icon:'🎓',name:'CS50P Harvard — Week 0',url:'cs50.harvard.edu/python',desc:'Curso gratuito de Harvard en Python. La semana 0 cubre variables y tipos a fondo. Tiene subtítulos en español.',type:'free'},
+        ],
+        objectives:['Crear variables de los 4 tipos básicos','Entender la diferencia entre int y float','Usar type() para inspeccionar variables'],
+        practice:'Crea variables: capital=800, tasa=0.08, nombre="Tu nombre", activo=True. Muéstralas todas con f-strings.'
+      },
+      {
+        id:'1-3', title:'Operaciones y f-strings', time:'1h',
+        topic:'Matemáticas en Python y cómo mostrar resultados de forma elegante.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #4',url:'youtube.com/c/PíldorasInformáticas',desc:'Operadores aritméticos y de comparación.',type:'free'},
+          {icon:'📄',name:'Real Python — f-strings guide',url:'realpython.com/python-f-strings',desc:'Guía completa sobre f-strings, la forma moderna de formatear texto en Python. En inglés pero muy visual.',type:'free'},
+        ],
+        objectives:['Usar +, -, *, /, //, %, **','Formatear números con f"{valor:.2f}"','Calcular el interés compuesto de 800€ al 8%'],
+        practice:'Escribe un programa que calcule cuánto serán 800€ en 1, 5 y 10 años al 8% anual. Muestra cada resultado con 2 decimales.'
+      },
+      {
+        id:'1-4', title:'Input del usuario y condicionales', time:'1h 15min',
+        topic:'Pedir datos al usuario y tomar decisiones con if/elif/else.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #5 y #6',url:'youtube.com/c/PíldorasInformáticas',desc:'Input() y estructuras condicionales explicadas con ejemplos del mundo real.',type:'free'},
+          {icon:'🎓',name:'CS50P Harvard — Week 1',url:'cs50.harvard.edu/python',desc:'La semana 1 del curso de Harvard trata condiciones y control de flujo.',type:'free'},
+        ],
+        objectives:['Usar input() y convertir el tipo','Escribir if/elif/else correctamente','Anidar condiciones cuando sea necesario'],
+        practice:'Programa que pide capital, tasa y años, y muestra el resultado + dice si alcanzará 2.000€ antes del plazo indicado.'
+      },
+      {
+        id:'1-5', title:'Bucles for y while', time:'1h 30min',
+        topic:'Repetir código automáticamente: el superpoder de la programación.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #7 y #8',url:'youtube.com/c/PíldorasInformáticas',desc:'Bucles for con range() y while con condición. Muy bien explicados con diagramas.',type:'free'},
+          {icon:'🎓',name:'CS50P Harvard — Week 2',url:'cs50.harvard.edu/python',desc:'Loops en profundidad con ejercicios prácticos.',type:'free'},
+        ],
+        objectives:['Usar for con range()','Usar while con condición de parada','Usar break y continue'],
+        practice:'Tabla de interés compuesto: muestra año por año durante 20 años cuánto crecen 800€ al 8% con aportación mensual de 50€.'
+      },
+      {
+        id:'1-6', title:'Listas y diccionarios', time:'1h 30min',
+        topic:'Las estructuras de datos más usadas en Python y en APIs.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #9, #10',url:'youtube.com/c/PíldorasInformáticas',desc:'Listas y diccionarios con todos sus métodos.',type:'free'},
+          {icon:'📄',name:'W3Schools Python Lists',url:'w3schools.com/python/python_lists.asp',desc:'Referencia rápida con ejemplos interactivos. Ideal para consultar métodos concretos.',type:'free'},
+        ],
+        objectives:['Crear, modificar y recorrer listas','Usar append, remove, len, sort','Crear y acceder a diccionarios anidados'],
+        practice:'Guarda los resultados de tu tabla de inversión en una lista. Luego crea un diccionario con: capital inicial, aportación, años, resultado final.'
+      },
+      {
+        id:'1-7', title:'Funciones', time:'1h 30min',
+        topic:'Organizar el código en bloques reutilizables como un profesional.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #11',url:'youtube.com/c/PíldorasInformáticas',desc:'Funciones con parámetros, valores por defecto y return.',type:'free'},
+          {icon:'🎓',name:'CS50P Harvard — Week 3',url:'cs50.harvard.edu/python',desc:'Funciones y buenas prácticas de organización de código.',type:'free'},
+        ],
+        objectives:['Definir funciones con def','Usar parámetros y valores por defecto','Que el programa principal tenga menos de 10 líneas'],
+        practice:'Refactoriza toda tu calculadora financiera usando funciones. Crea: calcular_interes(), generar_tabla(), evaluar_meta().'
+      },
+      {
+        id:'1-8', title:'Archivos, CSV y Pandas básico', time:'2h',
+        topic:'Leer y escribir datos del mundo real: archivos, Excel y análisis.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'Píldoras Informáticas — Python #14, #15',url:'youtube.com/c/PíldorasInformáticas',desc:'Lectura y escritura de archivos de texto y CSV.',type:'free'},
+          {icon:'▶️',name:'Corey Schafer — Pandas Tutorial',url:'youtube.com/watch?v=ZyhVh-qRZPA',desc:'La mejor serie de tutoriales de Pandas en YouTube. En inglés pero muy visual y pausado.',type:'free'},
+        ],
+        objectives:['Leer y escribir archivos .txt y .csv','Instalar pandas con pip','Crear un DataFrame y hacer análisis básico'],
+        practice:'Lee un CSV de gastos ficticios (créalo tú con 10 filas), analiza cuánto se gasta por categoría y exporta el resumen a un nuevo CSV.'
+      },
+    ]
+  },
+  {
+    id:2, emoji:'🤖', title:'Inteligencia Artificial con Python',
+    phase:'Fase 2 — IA y APIs', color:'purple',
+    lessons:[
+      {
+        id:'2-1', title:'Qué son las APIs y cómo llamarlas', time:'1h',
+        topic:'Las APIs son la puerta que conecta tu código con el mundo.',
+        tags:['video','doc','free'],
+        resources:[
+          {icon:'▶️',name:'Tech With Tim — Python APIs Tutorial',url:'youtube.com/techwithtim',desc:'Explica APIs REST, JSON y la librería requests de forma muy práctica. En inglés con subtítulos automáticos.',type:'free'},
+          {icon:'📄',name:'Real Python — Python requests',url:'realpython.com/python-requests',desc:'Guía completa de la librería requests: GET, POST, headers, autenticación.',type:'free'},
+        ],
+        objectives:['Entender qué es REST, HTTP, JSON','Hacer tu primera llamada GET con requests','Parsear la respuesta JSON como diccionario'],
+        practice:'Llama a la API pública de CoinDesk (api.coindesk.com/v1/bpi/currentprice.json) y muestra el precio actual del Bitcoin en euros.'
+      },
+      {
+        id:'2-2', title:'OpenAI API — tu primera IA', time:'1h 30min',
+        topic:'Conectar Python con GPT para crear herramientas con IA real.',
+        tags:['doc','practice','free'],
+        resources:[
+          {icon:'📄',name:'Documentación oficial OpenAI',url:'platform.openai.com/docs',desc:'La documentación oficial es excelente. Empieza por "Quickstart" — te guía paso a paso con código funcional.',type:'free'},
+          {icon:'▶️',name:'Sentdex — OpenAI API Python',url:'youtube.com/sentdex',desc:'Canal especializado en Python + IA. Tutoriales prácticos y directos al grano.',type:'free'},
+          {icon:'💰',name:'Créditos gratuitos OpenAI',url:'platform.openai.com',desc:'OpenAI da créditos gratuitos al crear cuenta. Con ellos puedes practicar sin pagar.',type:'free'},
+        ],
+        objectives:['Instalar openai y configurar API key','Hacer tu primera llamada a gpt-4o-mini','Entender el sistema de mensajes (roles)'],
+        practice:'Chatbot simple en la terminal: el usuario escribe y el modelo responde. El contexto se mantiene durante toda la conversación.'
+      },
+      {
+        id:'2-3', title:'System prompts y prompting avanzado', time:'1h 15min',
+        topic:'El system prompt es el cerebro de tu aplicación IA. Aprender a escribirlos bien lo cambia todo.',
+        tags:['doc','free'],
+        resources:[
+          {icon:'📄',name:'Anthropic Prompt Engineering Guide',url:'docs.anthropic.com/en/docs/build-with-claude/prompt-engineering',desc:'Guía oficial de Anthropic sobre cómo escribir prompts efectivos. Una de las mejores referencias del sector.',type:'free'},
+          {icon:'📄',name:'OpenAI Prompt Engineering',url:'platform.openai.com/docs/guides/prompt-engineering',desc:'Guía oficial de OpenAI con técnicas avanzadas: few-shot, chain of thought, etc.',type:'free'},
+        ],
+        objectives:['Escribir system prompts que dan personalidad al modelo','Usar few-shot prompting con ejemplos','Controlar el formato de salida con instrucciones claras'],
+        practice:'Crea un asistente financiero personal con un system prompt detallado. Debe responder solo sobre finanzas, en español, de forma concisa.'
+      },
+      {
+        id:'2-4', title:'Automatización de emails con IA', time:'2h',
+        topic:'Clasificar, resumir y responder emails automáticamente: el servicio más vendible.',
+        tags:['video','practice','free'],
+        resources:[
+          {icon:'▶️',name:'ArjanCodes — Email Automation Python',url:'youtube.com/arjancodes',desc:'Canal de Python avanzado. Explica smtplib y automatización de email con código limpio.',type:'free'},
+          {icon:'📄',name:'Real Python — smtplib',url:'realpython.com/python-send-email',desc:'Guía completa para enviar emails desde Python con smtplib y adjuntos.',type:'free'},
+        ],
+        objectives:['Leer y parsear texto de emails','Clasificar emails con IA (urgente/informativo/spam)','Generar borradores de respuesta automáticos'],
+        practice:'Script que lee un archivo con 10 emails ficticios, los clasifica con IA y genera una respuesta para los urgentes. Guarda todo en CSV.'
+      },
+      {
+        id:'2-5', title:'LangChain — aplicaciones IA complejas', time:'2h',
+        topic:'El framework más usado para construir aplicaciones serias con IA.',
+        tags:['video','doc','paid'],
+        resources:[
+          {icon:'▶️',name:'LangChain Crash Course — YouTube',url:'youtube.com/watch?v=LbT1yp6quS8',desc:'El mejor vídeo introductorio a LangChain. 1 hora que te da una base sólida.',type:'free'},
+          {icon:'📄',name:'Documentación oficial LangChain',url:'python.langchain.com/docs',desc:'Documentación completa con ejemplos. Empieza por "Get Started".',type:'free'},
+          {icon:'🎓',name:'Udemy — LangChain Bootcamp',url:'udemy.com',desc:'Busca en Udemy "LangChain Python". Suele estar a 12-15€ en oferta. Vale la pena si quieres ir a fondo.',type:'paid'},
+        ],
+        objectives:['Instalar LangChain y configurar correctamente','Crear tu primera chain básica','Añadir memoria de conversación'],
+        practice:'Chatbot con memoria persistente: el usuario puede preguntar en turno 5 algo que se dijo en el turno 1 y el modelo lo recuerda.'
+      },
+      {
+        id:'2-6', title:'RAG — responder sobre tus documentos', time:'2h 30min',
+        topic:'Retrieval Augmented Generation: el modelo responde usando TUS documentos.',
+        tags:['video','doc','free'],
+        resources:[
+          {icon:'▶️',name:'Sam Witteveen — RAG from scratch',url:'youtube.com/samwitteveenai',desc:'Canal especializado en IA avanzada. Su serie sobre RAG es la más clara que existe.',type:'free'},
+          {icon:'📄',name:'LangChain RAG tutorial',url:'python.langchain.com/docs/tutorials/rag',desc:'Tutorial oficial de RAG con LangChain. Paso a paso con código funcional.',type:'free'},
+        ],
+        objectives:['Entender embeddings y búsqueda vectorial','Construir un pipeline RAG completo','El modelo responde preguntas sobre un PDF propio'],
+        practice:'Sube un PDF (puede ser un artículo de inversión) y construye un sistema que responda preguntas sobre su contenido.'
+      },
+      {
+        id:'2-7', title:'Make.com — automatización sin código', time:'1h 30min',
+        topic:'Construir flujos de automatización potentes sin escribir código. Muy vendible.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Make.com — Canal oficial YouTube',url:'youtube.com/@Make',desc:'Canal oficial con tutoriales en inglés. Empieza por "Getting Started with Make".',type:'free'},
+          {icon:'▶️',name:'Automatización Inteligente — YouTube ES',url:'youtube.com',desc:'Busca "Make.com tutorial español" en YouTube. Hay varios canales en español de buena calidad.',type:'free'},
+          {icon:'🛠️',name:'make.com — Plan gratuito',url:'make.com',desc:'El plan gratuito de Make permite 1.000 operaciones/mes. Más que suficiente para aprender.',type:'free'},
+        ],
+        objectives:['Entender la interfaz de Make: escenarios, módulos, conexiones','Crear un flujo email → Google Sheets','Añadir un módulo de IA para clasificar datos'],
+        practice:'Flujo completo: cuando llegue un email con la palabra "presupuesto" → la IA extrae el importe y el cliente → se guarda en Google Sheets automáticamente.'
+      },
+      {
+        id:'2-8', title:'Proyecto IA final — construir algo vendible', time:'1 semana',
+        topic:'Aplicar todo lo aprendido en un proyecto completo listo para mostrar a clientes.',
+        tags:['practice'],
+        resources:[
+          {icon:'📄',name:'GitHub — crear repositorio',url:'github.com/new',desc:'Sube tu proyecto aquí. Un README bien escrito es tu carta de presentación.',type:'free'},
+          {icon:'▶️',name:'Fireship — How to write a README',url:'youtube.com/fireship',desc:'Vídeo corto y directo sobre cómo escribir READMEs profesionales.',type:'free'},
+          {icon:'🎬',name:'Loom — grabar demos',url:'loom.com',desc:'Graba demos de tu proyecto en vídeo. El plan gratuito es suficiente. Las demos venden.',type:'free'},
+        ],
+        objectives:['Proyecto completo y funcional en GitHub','README con descripción, capturas y casos de uso','Demo en vídeo de 2 minutos mostrando el funcionamiento'],
+        practice:'Elige: chatbot para web de negocio / sistema de resumen de documentos / clasificador de emails con IA. Construye, documenta y graba la demo.'
+      },
+    ]
+  },
+  {
+    id:3, emoji:'📈', title:'Inversión y Finanzas Personales',
+    phase:'Fase Paralela — Inversión', color:'green',
+    lessons:[
+      {
+        id:'3-1', title:'Qué son los ETFs y cómo funcionan', time:'45 min',
+        topic:'La herramienta de inversión más eficiente para el inversor individual.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'InbestMe — ¿Qué es un ETF? YouTube',url:'youtube.com',desc:'Busca "qué es un ETF" en YouTube en español. InbestMe y Indexa Capital tienen vídeos excelentes.',type:'free'},
+          {icon:'▶️',name:'Ben Felix — Common Sense Investing',url:'youtube.com/c/BenFelix',desc:'El mejor canal de inversión en YouTube (inglés). Sus primeros 10 vídeos son imprescindibles.',type:'free'},
+          {icon:'📄',name:'Indexa Capital — Blog educativo',url:'indexacapital.com/blog',desc:'Blog en español con artículos sobre ETFs, fondos indexados y fiscalidad. Muy riguroso.',type:'free'},
+        ],
+        objectives:['Entender qué es un índice bursátil','Diferencia entre ETF de acumulación y distribución','Por qué los ETFs indexados baten a los fondos activos en el largo plazo'],
+        practice:'Busca el ETF IWDA en JustETF (justetf.com) y anota: composición, comisión total (TER), tamaño del fondo y rentabilidad histórica a 5 años.'
+      },
+      {
+        id:'3-2', title:'Abrir cuenta en Trade Republic', time:'30 min',
+        topic:'El broker más recomendado en Europa para empezar sin comisiones.',
+        tags:['practice','free'],
+        resources:[
+          {icon:'🏦',name:'Trade Republic — app oficial',url:'traderepublic.com',desc:'Descarga la app. El proceso de apertura es 100% digital en unos 15 minutos.',type:'free'},
+          {icon:'▶️',name:'Tutorial apertura Trade Republic ES',url:'youtube.com',desc:'Busca "abrir cuenta Trade Republic España" en YouTube. Hay tutoriales paso a paso recientes.',type:'free'},
+          {icon:'📄',name:'JustETF — buscador de ETFs',url:'justetf.com/es',desc:'La mejor herramienta para buscar y comparar ETFs en Europa. Filtra por ISIN, TER, tamaño.',type:'free'},
+        ],
+        objectives:['Cuenta activa en Trade Republic','Identidad verificada','Primera transferencia de 400€ realizada'],
+        practice:'Una vez con la cuenta activa, busca "IWDA" en la app, observa el gráfico histórico a 5 años y compra con tu capital disponible.'
+      },
+      {
+        id:'3-3', title:'El interés compuesto en profundidad', time:'1h',
+        topic:'El concepto financiero más importante que existe. Entenderlo bien lo cambia todo.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Marcos Pérez — Interés compuesto',url:'youtube.com',desc:'Busca "interés compuesto explicado" en YouTube en español. Hay vídeos excelentes con calculadoras visuales.',type:'free'},
+          {icon:'🧮',name:'Compound Interest Calculator — investor.gov',url:'investor.gov/financial-tools-calculators/calculators/compound-interest-calculator',desc:'Calculadora oficial del gobierno de EEUU. Muy visual para experimentar con diferentes escenarios.',type:'free'},
+        ],
+        objectives:['Entender la fórmula del interés compuesto','Calcular el efecto de las aportaciones mensuales','Entender por qué cada año que pasa sin invertir tiene un coste real'],
+        practice:'Calcula tres escenarios: empezar hoy con 400€, empezar en 1 año con 800€, empezar en 2 años con 1.200€. ¿Cuál gana a 20 años?'
+      },
+      {
+        id:'3-4', title:'Fiscalidad de inversiones en España', time:'1h',
+        topic:'Lo que Hacienda te cobra y cómo minimizarlo legalmente.',
+        tags:['doc','free'],
+        resources:[
+          {icon:'▶️',name:'Carlos Galán — Fiscalidad ETFs España',url:'youtube.com',desc:'Busca "fiscalidad ETFs España 2024" en YouTube. Carlos Galán y Finect tienen los mejores vídeos.',type:'free'},
+          {icon:'📄',name:'Finect — Guía fiscal inversiones',url:'finect.com',desc:'Portal financiero español con guías fiscales actualizadas sobre plusvalías, dividendos y declaración.',type:'free'},
+        ],
+        objectives:['Entender la base imponible del ahorro','Conocer los tramos: 19%, 21%, 23%, 27%','Saber cuándo y cómo declarar las ganancias en la Renta'],
+        practice:'Simula: vendiste participaciones con una ganancia de 1.500€. ¿Cuánto pagas a Hacienda? ¿Qué te queda neto?'
+      },
+      {
+        id:'3-5', title:'Diversificación y gestión de cartera', time:'1h 15min',
+        topic:'Cómo construir una cartera robusta que resiste cualquier mercado.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Ben Felix — Asset Allocation',url:'youtube.com/c/BenFelix',desc:'Sus vídeos sobre asignación de activos son los más rigurosos y basados en evidencia.',type:'free'},
+          {icon:'📄',name:'Bogleheads Wiki — Three-fund portfolio',url:'bogleheads.org/wiki/Three-fund_portfolio',desc:'La biblia de la inversión pasiva. La cartera de tres fondos es el estándar de referencia.',type:'free'},
+        ],
+        objectives:['Entender diversificación geográfica y sectorial','Considerar añadir EIMI (mercados emergentes) como complemento','Entender cuándo y cómo rebalancear la cartera'],
+        practice:'Diseña tu cartera ideal con 2-3 ETFs justificando cada elección. Define los porcentajes y el criterio para rebalancear.'
+      },
+      {
+        id:'3-6', title:'Psicología del inversor', time:'45 min',
+        topic:'Tu mayor enemigo como inversor no es el mercado. Eres tú mismo.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Ben Felix — Behaviour Gap',url:'youtube.com/c/BenFelix',desc:'Sus vídeos sobre sesgos cognitivos y comportamiento del inversor son fundamentales.',type:'free'},
+          {icon:'📚',name:'Libro: El inversor inteligente — Benjamin Graham',url:'amazon.es',desc:'El libro de inversión más influyente jamás escrito. Especialmente el capítulo 8 sobre el Sr. Mercado.',type:'paid'},
+        ],
+        objectives:['Entender el sesgo de aversión a pérdidas','Saber por qué NO debes vender cuando el mercado cae','Crear un plan de inversión escrito que seguirás en momentos de pánico'],
+        practice:'Escribe en un documento tu "Política de Inversión Personal": capital, objetivo, horizonte temporal, y la regla que seguirás si el mercado cae un 30%.'
+      },
+    ]
+  },
+  {
+    id:4, emoji:'💼', title:'Freelance y Negocio Digital',
+    phase:'Fase 3 — Negocio', color:'amber',
+    lessons:[
+      {
+        id:'4-1', title:'Crear tu portfolio profesional', time:'2h',
+        topic:'Tu portfolio es tu vendedor silencioso que trabaja 24/7.',
+        tags:['practice','free'],
+        resources:[
+          {icon:'▶️',name:'Fireship — GitHub Profile README',url:'youtube.com/fireship',desc:'Cómo crear un perfil de GitHub que impresione. Vídeo corto y muy práctico.',type:'free'},
+          {icon:'📄',name:'LinkedIn — Guía perfil optimizado',url:'linkedin.com/help',desc:'La propia guía de LinkedIn sobre cómo optimizar el perfil para ser encontrado.',type:'free'},
+          {icon:'🛠️',name:'Canva — portfolio templates',url:'canva.com',desc:'Para crear un PDF de portfolio visual en menos de 1 hora. El plan gratuito es suficiente.',type:'free'},
+        ],
+        objectives:['GitHub con 3-4 proyectos bien documentados','LinkedIn como desarrollador de automatizaciones IA','PDF de portfolio de 2 páginas con casos de uso y resultados'],
+        practice:'Escribe 3 casos de uso con formato "Problema → Solución → Resultado". Ejemplo: "Un negocio dedicaba 2h/día a clasificar emails. Automaticé el proceso: ahora tarda 0 minutos."'
+      },
+      {
+        id:'4-2', title:'Fiverr y Upwork — primeros clientes', time:'2h',
+        topic:'Las plataformas de freelance correctamente usadas son una máquina de clientes.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Mike Vannelli — Fiverr for beginners',url:'youtube.com',desc:'Busca "Fiverr tips beginners 2024" en YouTube. Mike Vannelli es el referente del sector.',type:'free'},
+          {icon:'▶️',name:'Tutorial Upwork perfil optimizado ES',url:'youtube.com',desc:'Busca "cómo optimizar perfil Upwork español". Hay buenos tutoriales en castellano.',type:'free'},
+          {icon:'🛠️',name:'Fiverr — fiverr.com',url:'fiverr.com',desc:'Crea tu cuenta y publica tu primer gig. Empieza con precios bajos para conseguir las primeras valoraciones.',type:'free'},
+        ],
+        objectives:['Perfil de Fiverr al 100% con 3 gigs publicados','Perfil de Upwork completo con portfolio','5 primeras propuestas enviadas en Upwork con texto personalizado'],
+        practice:'Escribe la propuesta perfecta de Upwork: primera línea que demuestra que leíste el proyecto, tu experiencia relevante, pregunta para clarificar.'
+      },
+      {
+        id:'4-3', title:'Pricing basado en valor', time:'1h',
+        topic:'La mayoría de freelancers cobra demasiado poco porque tiene miedo.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Jonathan Stark — Value-based pricing',url:'youtube.com',desc:'El mayor experto en pricing basado en valor para consultores y freelancers.',type:'free'},
+          {icon:'📚',name:'Libro: The Freelancer Manifesto — Jonathan Stark',url:'amazon.es',desc:'Libro corto pero transformador sobre cómo dejar de cobrar por horas.',type:'paid'},
+        ],
+        objectives:['Entender la diferencia entre precio/hora y precio/valor','Crear 3 paquetes de servicio (básico, estándar, premium)','Saber responder a la objeción "es caro"'],
+        practice:'Define tus 3 paquetes con nombre, descripción, entregables y precio. El básico entre 150-200€, el estándar 400-600€, el premium 1.000-1.500€.'
+      },
+      {
+        id:'4-4', title:'Conseguir y gestionar clientes', time:'1h 30min',
+        topic:'El primer cliente siempre es el más difícil. Aquí tienes la estrategia exacta.',
+        tags:['video','free'],
+        resources:[
+          {icon:'▶️',name:'Alex Hormozi — Cold outreach',url:'youtube.com/@AlexHormozi',desc:'Sus vídeos sobre cómo conseguir los primeros clientes son los más prácticos que existen.',type:'free'},
+          {icon:'▶️',name:'Justin Welsh — LinkedIn organic growth',url:'youtube.com',desc:'Estrategia para atraer clientes con contenido en LinkedIn sin pagar publicidad.',type:'free'},
+        ],
+        objectives:['Script de mensaje directo para proponer servicios','Proceso de onboarding de clientes documentado','Plantilla de propuesta personalizable en menos de 10 minutos'],
+        practice:'Escribe un mensaje de outreach de menos de 5 líneas para un negocio específico que identifies. Debe mencionar un problema concreto suyo y una solución tuya.'
+      },
+    ]
+  },
+];
+
+const ALL_LESSONS = CURRICULUM.flatMap(m => m.lessons.map(l => ({...l, moduleTitle:m.title, modulePhase:m.phase, moduleEmoji:m.emoji})));
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const S = {
+  done: JSON.parse(localStorage.getItem('study_done') || '{}'),
+  currentLesson: null,
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function totalLessons(){ return ALL_LESSONS.length; }
+function doneLessons(){ return Object.values(S.done).filter(Boolean).length; }
+function studyStreak(){
+  let s=0;
+  for(let i=ALL_LESSONS.length-1;i>=0;i--){
+    if(S.done[ALL_LESSONS[i].id]) s++; else break;
+  }
+  return s;
+}
+function findNextLesson(){
+  return ALL_LESSONS.find(l=>!S.done[l.id]) || ALL_LESSONS[ALL_LESSONS.length-1];
+}
+
+function updateProgress(){
+  const done=doneLessons(), total=totalLessons(), pct=Math.round(done/total*100), str=studyStreak();
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('pdone').textContent=done;
+  document.getElementById('ppct').textContent=pct+'%';
+  document.getElementById('pstreak').textContent=str;
+  document.getElementById('hs1').textContent=done;
+  document.getElementById('hs2').textContent=str+'🔥';
+  document.getElementById('hs3').textContent=CURRICULUM.filter(m=>m.lessons.some(l=>S.done[l.id])).length;
+}
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+function tick(){
+  const now=new Date();
+  document.getElementById('ct').textContent=now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('cd').textContent=now.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+}
+setInterval(tick,1000); tick();
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(icon,title,msg){
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHome(){
+  updateProgress();
+  const next=findNextLesson();
+  const idx=ALL_LESSONS.indexOf(next)+1;
+  document.getElementById('tsc-phase').textContent=`${next.modulePhase} · Lección ${idx}`;
+  document.getElementById('tsc-title').textContent=next.title;
+  document.getElementById('tsc-topic').textContent=next.topic;
+
+  const resHTML=next.resources.slice(0,2).map(r=>`
+    <div class="tsc-resource">
+      <span class="res-icon">${r.icon}</span>
+      <span class="res-name">${r.name}</span>
+      <span class="res-type ${r.type==='free'?'rt-free':r.type==='paid'?'rt-paid':'rt-doc'}">${r.type==='free'?'Gratis':r.type==='paid'?'Pago':'Docs'}</span>
+    </div>
+  `).join('');
+  document.getElementById('tsc-resources').innerHTML=resHTML;
+
+  // Phase pills
+  const phases=[...new Set(CURRICULUM.map(m=>m.phase))];
+  document.getElementById('phase-pills').innerHTML=phases.map((p,i)=>`
+    <button class="phase-pill ${i===0?'active':''}">${p}</button>
+  `).join('');
+}
+
+function goToCurrentLesson(){
+  nav('browse');
+  const next=findNextLesson();
+  setTimeout(()=>{
+    const moduleId=next.id.split('-')[0];
+    const card=document.getElementById(`mc-${moduleId}`);
+    if(card){
+      card.classList.add('open');
+      card.scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(()=>openLesson(next.id),400);
+    }
+  },300);
+}
+
+/* ============================================================
+   BROWSE RENDER
+   ============================================================ */
+function renderBrowse(){
+  let html='';
+  CURRICULUM.forEach(mod=>{
+    const doneMod=mod.lessons.filter(l=>S.done[l.id]).length;
+    const isDone=doneMod===mod.lessons.length;
+    const next=findNextLesson();
+    const isCurrent=mod.lessons.some(l=>l.id===next.id);
+
+    html+=`
+      <div class="module-card ${isCurrent?'current':''} ${isDone?'done':''}" id="mc-${mod.id}">
+        <div class="mc-header" onclick="toggleModule(${mod.id})">
+          <span class="mc-emoji">${mod.emoji}</span>
+          <div class="mc-info">
+            <div class="mc-title">${mod.title}</div>
+            <div class="mc-sub">${mod.phase} · ${doneMod}/${mod.lessons.length} lecciones</div>
+          </div>
+          <span class="mc-badge" style="background:rgba(99,102,241,.12);color:var(--accent2)">${isDone?'✓':isCurrent?'▶':'›'}</span>
+        </div>
+        <div class="mc-body" id="mb-${mod.id}">
+          ${mod.lessons.map(l=>{
+            const done=S.done[l.id];
+            const tagHTML=l.tags.map(t=>`<span class="lr-tag tag-${t}">${{video:'▶ Vídeo',doc:'📄 Docs',practice:'💻 Práctica',course:'🎓 Curso',free:'Gratis',paid:'Pago'}[t]||t}</span>`).join('');
+            return `
+              <div class="lesson-row ${done?'done':''}" onclick="openLesson('${l.id}')">
+                <div class="lr-check">${done?'✓':''}</div>
+                <div class="lr-info">
+                  <div class="lr-title">${l.title}</div>
+                  <div class="lr-meta">${tagHTML}</div>
+                </div>
+                <span class="lr-time">${l.time}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('browse-content').innerHTML=html;
+
+  // Auto-open current module
+  const next=findNextLesson();
+  const curModId=next.id.split('-')[0];
+  const curCard=document.getElementById(`mc-${curModId}`);
+  if(curCard){
+    curCard.classList.add('open');
+    setTimeout(()=>curCard.scrollIntoView({behavior:'smooth',block:'start'}),100);
+  }
+}
+
+function toggleModule(id){
+  document.getElementById(`mc-${id}`).classList.toggle('open');
+}
+
+/* ============================================================
+   LESSON MODAL
+   ============================================================ */
+function openLesson(id){
+  const lesson=ALL_LESSONS.find(l=>l.id===id);
+  if(!lesson) return;
+  S.currentLesson=id;
+  const done=S.done[id];
+
+  document.getElementById('lm-phase').textContent=lesson.modulePhase;
+  document.getElementById('lm-title').textContent=lesson.title;
+  document.getElementById('lm-time').textContent=`⏱ ${lesson.time} · ${lesson.moduleEmoji} ${lesson.moduleTitle}`;
+
+  const resHTML=lesson.resources.map(r=>`
+    <div class="res-card">
+      <div class="rc-top">
+        <span class="rc-icon">${r.icon}</span>
+        <div class="rc-info">
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-url">🔗 ${r.url}</div>
+        </div>
+      </div>
+      <div class="rc-desc">${r.desc}</div>
+      <div class="rc-tags">
+        <span class="rgc-tag ${r.type==='free'?'rt-free':r.type==='paid'?'rt-paid':'rt-doc'}">${r.type==='free'?'✓ Gratuito':r.type==='paid'?'💰 De pago':'📄 Documentación'}</span>
+      </div>
+    </div>
+  `).join('');
+
+  const objHTML=lesson.objectives.map(o=>`
+    <div class="obj-item"><span class="obj-dot"></span><span>${o}</span></div>
+  `).join('');
+
+  document.getElementById('lm-body').innerHTML=`
+    <div class="lm-section">
+      <div class="lm-sec-title">Qué aprenderás hoy</div>
+      <div class="lm-desc">${lesson.topic}</div>
+    </div>
+    <div class="lm-section">
+      <div class="lm-sec-title">Dónde estudiarlo</div>
+      ${resHTML}
+    </div>
+    <div class="lm-section">
+      <div class="lm-sec-title">Objetivos de la lección</div>
+      ${objHTML}
+    </div>
+    <div class="lm-section">
+      <div class="lm-sec-title">Ejercicio práctico</div>
+      <div class="practice-box">
+        <div class="pb-label">💻 Hazlo tú</div>
+        <div class="pb-text">${lesson.practice}</div>
+      </div>
+    </div>
+  `;
+
+  const btn=document.getElementById('lm-done-btn');
+  btn.textContent=done?'✓ Lección completada':'Marcar como completada';
+  btn.className=`lm-done-btn ${done?'is-done':'not-done'}`;
+
+  document.getElementById('lesson-modal').classList.add('open');
+}
+
+function toggleLessonDone(){
+  if(!S.currentLesson) return;
+  S.done[S.currentLesson]=!S.done[S.currentLesson];
+  localStorage.setItem('study_done',JSON.stringify(S.done));
+  openLesson(S.currentLesson);
+  updateProgress();
+  if(S.currentView==='browse') renderBrowse();
+  if(S.done[S.currentLesson]){
+    showToast('🎓','¡Lección completada!','Un paso más. El conocimiento es tuyo para siempre.');
+  }
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('lesson-modal')){
+    document.getElementById('lesson-modal').classList.remove('open');
+  }
+}
+
+/* ============================================================
+   RESOURCES VIEW
+   ============================================================ */
+function renderResources(){
+  const groups={
+    '🐍 Python y Programación':[
+      {icon:'▶️',name:'Píldoras Informáticas',url:'youtube.com/c/PíldorasInformáticas',desc:'El mejor canal en español para aprender Python desde cero. Lista completa de 40+ vídeos.',tags:['free','video']},
+      {icon:'🎓',name:'CS50P — Harvard',url:'cs50.harvard.edu/python',desc:'El curso de Python más riguroso y gratuito que existe. Inglés con subtítulos.',tags:['free','course']},
+      {icon:'📄',name:'Real Python',url:'realpython.com',desc:'Los mejores tutoriales escritos de Python. Cubre desde básico hasta avanzado.',tags:['free','doc']},
+      {icon:'▶️',name:'Corey Schafer',url:'youtube.com/coreyms',desc:'Canal de YouTube en inglés con tutoriales de Python, Django y herramientas de desarrollo.',tags:['free','video']},
+      {icon:'📄',name:'W3Schools Python',url:'w3schools.com/python',desc:'Referencia rápida con ejemplos interactivos para consultar sintaxis.',tags:['free','doc']},
+    ],
+    '🤖 IA y APIs':[
+      {icon:'📄',name:'Documentación OpenAI',url:'platform.openai.com/docs',desc:'La documentación oficial es excelente. Empieza por Quickstart.',tags:['free','doc']},
+      {icon:'📄',name:'Anthropic Docs — Prompt Engineering',url:'docs.anthropic.com',desc:'La mejor guía de prompting del sector. Directamente de los creadores de Claude.',tags:['free','doc']},
+      {icon:'▶️',name:'Sentdex',url:'youtube.com/sentdex',desc:'Canal especializado en Python + Machine Learning + IA aplicada.',tags:['free','video']},
+      {icon:'📄',name:'LangChain Docs',url:'python.langchain.com/docs',desc:'Documentación oficial con tutoriales paso a paso.',tags:['free','doc']},
+      {icon:'🛠️',name:'Make.com',url:'make.com',desc:'Automatización sin código. Plan gratuito con 1.000 ops/mes.',tags:['free']},
+    ],
+    '📈 Inversión':[
+      {icon:'▶️',name:'Ben Felix — Common Sense Investing',url:'youtube.com/c/BenFelix',desc:'El canal de inversión más riguroso y basado en evidencia de YouTube.',tags:['free','video']},
+      {icon:'📄',name:'Indexa Capital Blog',url:'indexacapital.com/blog',desc:'Blog en español sobre inversión pasiva, ETFs y fiscalidad. Muy riguroso.',tags:['free','doc']},
+      {icon:'📄',name:'JustETF',url:'justetf.com/es',desc:'Buscador y comparador de ETFs europeos. Imprescindible.',tags:['free']},
+      {icon:'📄',name:'Bogleheads Wiki',url:'bogleheads.org/wiki',desc:'La enciclopedia de la inversión pasiva. Miles de artículos basados en evidencia.',tags:['free','doc']},
+      {icon:'📄',name:'Finect',url:'finect.com',desc:'Portal financiero español con guías, noticias y comunidad de inversores.',tags:['free']},
+    ],
+    '💼 Freelance y Negocio':[
+      {icon:'🛠️',name:'Fiverr',url:'fiverr.com',desc:'Plataforma de freelance. Ideal para empezar con servicios digitales.',tags:['free']},
+      {icon:'🛠️',name:'Upwork',url:'upwork.com',desc:'Plataforma de freelance para proyectos más complejos y mejor pagados.',tags:['free']},
+      {icon:'▶️',name:'Alex Hormozi',url:'youtube.com/@AlexHormozi',desc:'El mejor canal sobre conseguir clientes, ventas y construir un negocio.',tags:['free','video']},
+      {icon:'▶️',name:'Justin Welsh',url:'youtube.com/@JustinWelsh',desc:'Estrategia para atraer clientes con LinkedIn sin publicidad.',tags:['free','video']},
+      {icon:'🛠️',name:'GitHub',url:'github.com',desc:'Tu portfolio como programador. Imprescindible.',tags:['free']},
+      {icon:'🛠️',name:'Loom',url:'loom.com',desc:'Graba demos de tus proyectos en vídeo. El plan gratuito es suficiente.',tags:['free']},
+    ],
+  };
+
+  let html='';
+  Object.entries(groups).forEach(([group,items])=>{
+    html+=`<div class="res-group"><div class="rg-title">${group}</div>`;
+    items.forEach(r=>{
+      const tagHTML=r.tags.map(t=>`<span class="rgc-tag ${t==='free'?'rt-free':t==='paid'?'rt-paid':t==='video'?'tag-video':t==='doc'?'tag-doc':t==='course'?'tag-course':''}">${{free:'Gratis',paid:'Pago',video:'▶ Vídeo',doc:'📄 Docs',course:'🎓 Curso'}[t]||t}</span>`).join('');
+      html+=`
+        <div class="rg-card">
+          <span class="rgc-icon">${r.icon}</span>
+          <div class="rgc-info">
+            <div class="rgc-name">${r.name}</div>
+            <div class="rgc-url">🔗 ${r.url}</div>
+            <div class="rgc-desc">${r.desc}</div>
+            <div class="rgc-tags">${tagHTML}</div>
+          </div>
+        </div>
+      `;
+    });
+    html+='</div>';
+  });
+  document.getElementById('resources-content').innerHTML=html;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+let currentView='home';
+function nav(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  currentView=v;
+  if(v==='home') renderHome();
+  if(v==='browse') renderBrowse();
+  if(v==='resources') renderResources();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(()=>document.getElementById('splash').remove(),600);
+  },1200);
+  renderHome();
+  updateProgress();
+});
+</script>
+</body>
+</html>

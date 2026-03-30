@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#00ff88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Plan">
+<meta name="description" content="Tu plan de 20 semanas: Python, IA y Inversión">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Plan de Transformación</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   DESIGN TOKENS
+   ===================================================== */
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131d;
+  --surface2: #1c1c2a;
+  --border: #2a2a3e;
+  --accent: #00ff88;
+  --accent-dim: rgba(0,255,136,0.12);
+  --purple: #7c3aed;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #eeeef5;
+  --muted: #5e5e7a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+/* =====================================================
+   RESET & BASE
+   ===================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 16px; }
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  padding-bottom: calc(80px + var(--safe-bot));
+}
+
+/* noise texture */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:999;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  opacity: .5;
+}
+
+button { font-family: 'Syne', sans-serif; cursor: pointer; border: none; background: none; }
+input { font-family: 'Syne', sans-serif; }
+::-webkit-scrollbar { display: none; }
+
+/* =====================================================
+   SPLASH SCREEN
+   ===================================================== */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem;
+  transition: opacity 0.5s ease;
+}
+#splash.hide { opacity: 0; pointer-events: none; }
+.splash-logo {
+  width: 80px; height: 80px; border-radius: 20px;
+  border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 2rem; color: var(--accent);
+  box-shadow: 0 0 40px rgba(0,255,136,0.2);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 20px rgba(0,255,136,.2)} 50%{box-shadow:0 0 50px rgba(0,255,136,.5)} }
+.splash-title { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+.splash-sub { font-size: .8rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+/* =====================================================
+   TOP BAR
+   ===================================================== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  padding: calc(var(--safe-top) + .9rem) 1.25rem .9rem;
+  background: rgba(10,10,15,.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-logo { font-family:'Space Mono',monospace; font-size:.85rem; color:var(--accent); font-weight:700; }
+.topbar-logo span { color: var(--muted); }
+.topbar-clock { font-family:'Space Mono',monospace; font-size:.7rem; color:var(--muted); text-align:right; line-height:1.5; }
+
+/* =====================================================
+   GLOBAL PROGRESS STRIP
+   ===================================================== */
+.progress-strip {
+  position: fixed; top: calc(var(--safe-top) + 50px); left:0; right:0; z-index:199;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: .6rem 1.25rem;
+}
+.pbar-track { height:4px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:.4rem; }
+.pbar-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--blue),var(--accent)); transition:width .6s cubic-bezier(.34,1.56,.64,1); }
+.pbar-stats { display:flex; gap:1rem; font-family:'Space Mono',monospace; font-size:.65rem; color:var(--muted); }
+.pbar-stats strong { color:var(--accent); }
+
+/* =====================================================
+   MAIN CONTENT AREA
+   ===================================================== */
+.app {
+  padding-top: calc(var(--safe-top) + 108px);
+}
+
+/* =====================================================
+   VIEWS
+   ===================================================== */
+.view { display:none; }
+.view.active { display:block; }
+
+/* =====================================================
+   HOME VIEW
+   ===================================================== */
+.home-hero {
+  padding: 1.5rem 1.25rem 1rem;
+  background: linear-gradient(180deg, rgba(0,255,136,.06) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+.home-greeting { font-size:.7rem; font-family:'Space Mono',monospace; color:var(--muted); letter-spacing:.15em; text-transform:uppercase; margin-bottom:.3rem; }
+.home-title { font-size:1.6rem; font-weight:800; letter-spacing:-.03em; line-height:1.15; margin-bottom:.5rem; }
+.home-title span { color:var(--accent); }
+.home-sub { font-size:.82rem; color:var(--muted); line-height:1.6; }
+
+.home-stats {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:.75rem; padding:1.25rem;
+}
+.hstat {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px; padding:1rem .75rem;
+  text-align:center;
+}
+.hstat-val { font-family:'Space Mono',monospace; font-size:1.5rem; font-weight:700; color:var(--accent); }
+.hstat-lbl { font-size:.65rem; color:var(--muted); margin-top:.2rem; line-height:1.3; }
+
+/* Today card */
+.today-section { padding:0 1.25rem 1.25rem; }
+.section-label {
+  font-size:.65rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);
+  margin-bottom:.75rem; display:flex; align-items:center; gap:.5rem;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.today-card {
+  background:var(--surface);
+  border:1px solid var(--accent);
+  border-radius:14px; padding:1.25rem;
+  box-shadow:0 0 24px rgba(0,255,136,.08);
+}
+.today-week { font-family:'Space Mono',monospace; font-size:.65rem; color:var(--accent); margin-bottom:.4rem; }
+.today-name { font-size:1rem; font-weight:700; margin-bottom:.75rem; }
+.today-tasks { display:flex; flex-direction:column; gap:.5rem; }
+.today-task {
+  display:flex; align-items:flex-start; gap:.6rem;
+  font-size:.8rem; color:var(--muted); line-height:1.5;
+}
+.today-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:.45rem; }
+.dot-python{background:var(--blue)} .dot-invest{background:var(--green)} .dot-habit{background:var(--amber)}
+.today-cta {
+  margin-top:1rem; width:100%; padding:.75rem;
+  background:var(--accent); color:#000; border-radius:10px;
+  font-weight:800; font-size:.85rem; letter-spacing:.02em;
+  transition:all .2s;
+}
+.today-cta:active { transform:scale(.97); background:#00cc6a; }
+
+/* Quote */
+.quote-section { padding:0 1.25rem 1.5rem; }
+.quote-card {
+  background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(0,255,136,.06));
+  border:1px solid rgba(124,58,237,.25);
+  border-radius:14px; padding:1.25rem;
+  font-size:.82rem; color:var(--muted); line-height:1.7;
+  position:relative; overflow:hidden;
+}
+.quote-mark {
+  position:absolute; top:-.5rem; left:.75rem;
+  font-size:4rem; color:var(--purple); opacity:.2;
+  font-family:Georgia,serif; line-height:1; pointer-events:none;
+}
+.quote-text { position:relative; z-index:1; }
+
+/* =====================================================
+   PLAN VIEW
+   ===================================================== */
+.plan-view { padding:1rem 1.25rem; }
+
+/* Phase headers */
+.phase-header {
+  font-size:.6rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--muted); padding:.75rem 0 .4rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.phase-header::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Week cards in plan */
+.week-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px; margin-bottom:.6rem;
+  overflow:hidden; transition:border-color .2s;
+}
+.week-card.current { border-color:var(--accent); }
+.week-card.done { border-color:rgba(16,185,129,.35); }
+
+.week-card-header {
+  display:flex; align-items:center; gap:.75rem;
+  padding:.9rem 1rem; cursor:pointer; user-select:none;
+}
+.wc-num {
+  font-family:'Space Mono',monospace; font-size:.65rem;
+  color:var(--muted); min-width:2.5rem;
+}
+.wc-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--border); flex-shrink:0;
+  transition:all .2s;
+}
+.week-card.current .wc-dot { background:var(--accent); box-shadow:0 0 8px var(--accent); }
+.week-card.done .wc-dot { background:var(--green); }
+
+.wc-info { flex:1; min-width:0; }
+.wc-title { font-size:.88rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wc-phase { font-size:.65rem; color:var(--muted); margin-top:.1rem; }
+.wc-progress-ring { flex-shrink:0; }
+
+.wc-body { display:none; border-top:1px solid var(--border); }
+.week-card.open .wc-body { display:block; }
+
+/* Day rows */
+.day-row {
+  display:flex; align-items:center; gap:.75rem;
+  padding:.75rem 1rem; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background .15s;
+}
+.day-row:last-child { border-bottom:none; }
+.day-row:active { background:var(--surface2); }
+.day-row.done { opacity:.6; }
+
+.dr-check {
+  width:24px; height:24px; border-radius:50%;
+  border:2px solid var(--border); display:flex;
+  align-items:center; justify-content:center;
+  font-size:.75rem; flex-shrink:0; transition:all .2s;
+}
+.day-row.done .dr-check { background:var(--green); border-color:var(--green); color:#fff; }
+
+.dr-info { flex:1; min-width:0; }
+.dr-name { font-size:.82rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dr-tags { display:flex; gap:.3rem; margin-top:.25rem; flex-wrap:wrap; }
+.dr-tag {
+  font-size:.58rem; font-family:'Space Mono',monospace;
+  padding:.1rem .4rem; border-radius:4px;
+}
+.tag-python{background:rgba(59,130,246,.15);color:var(--blue)}
+.tag-invest{background:rgba(16,185,129,.15);color:var(--green)}
+.tag-habit{background:rgba(245,158,11,.15);color:var(--amber)}
+
+.dr-chevron { color:var(--muted); font-size:.8rem; flex-shrink:0; }
+
+/* Day detail modal */
+.day-modal {
+  position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.day-modal.open { opacity:1; pointer-events:all; }
+.day-modal-sheet {
+  background:var(--surface);
+  border-top-left-radius:20px; border-top-right-radius:20px;
+  border-top:1px solid var(--border);
+  padding: 1.25rem 1.25rem calc(1.25rem + var(--safe-bot));
+  max-height:85vh; overflow-y:auto;
+  transform:translateY(100%); transition:transform .35s cubic-bezier(.34,1.2,.64,1);
+}
+.day-modal.open .day-modal-sheet { transform:translateY(0); }
+
+.dm-handle { width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto .75rem; }
+.dm-daynum { font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);margin-bottom:.25rem; }
+.dm-title { font-size:1.1rem;font-weight:800;margin-bottom:1rem;letter-spacing:-.02em; }
+
+.dm-group { margin-bottom:1rem; }
+.dm-group-label {
+  font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.5rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.dm-group-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.dm-task { display:flex;align-items:flex-start;gap:.6rem;padding:.4rem 0;font-size:.83rem;color:var(--muted);line-height:1.5; }
+.dm-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:.5rem;}
+
+.dm-complete-btn {
+  width:100%;padding:1rem;margin-top:1rem;
+  border-radius:12px;font-weight:800;font-size:.9rem;
+  transition:all .2s;
+}
+.dm-complete-btn.not-done { background:var(--accent); color:#000; }
+.dm-complete-btn.is-done { background:rgba(16,185,129,.15); color:var(--green); border:1px solid rgba(16,185,129,.3); }
+.dm-complete-btn:active { transform:scale(.97); }
+
+.dm-close {
+  position:absolute;top:1.25rem;right:1.25rem;
+  width:32px;height:32px;border-radius:50%;
+  background:var(--surface2);color:var(--muted);
+  font-size:1rem;display:flex;align-items:center;justify-content:center;
+}
+
+/* =====================================================
+   ALARMS VIEW
+   ===================================================== */
+.alarms-view { padding:1rem 1.25rem 2rem; }
+
+.alarm-item {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1rem 1.1rem;
+  margin-bottom:.6rem;
+  display:flex;align-items:center;gap:1rem;
+  transition:border-color .2s;
+}
+.alarm-item.on { border-color:rgba(0,255,136,.3); background:rgba(0,255,136,.03); }
+
+.alarm-item-left { flex:1; }
+.alarm-time-big { font-family:'Space Mono',monospace;font-size:1.6rem;font-weight:700;line-height:1; color:var(--text); }
+.alarm-label-text { font-size:.78rem;color:var(--muted);margin-top:.3rem; }
+
+.alarm-actions { display:flex;align-items:center;gap:.5rem; }
+
+.toggle-sw {
+  width:44px;height:24px;border-radius:99px;
+  background:var(--border);position:relative;
+  transition:background .2s;flex-shrink:0;
+}
+.toggle-sw.on { background:var(--accent); }
+.toggle-sw::after {
+  content:'';position:absolute;
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;top:3px;left:3px;
+  transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.toggle-sw.on::after { transform:translateX(20px); }
+
+.alarm-del {
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(239,68,68,.1);color:var(--red);
+  font-size:.9rem;display:flex;align-items:center;justify-content:center;
+}
+
+/* Add alarm form */
+.add-alarm-form {
+  background:var(--surface);
+  border:1px dashed var(--border);
+  border-radius:14px; padding:1.1rem;
+  margin-top:1rem;
+}
+.add-alarm-title { font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem; }
+.add-alarm-row { display:flex;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap; }
+.add-alarm-row input[type="time"],
+.add-alarm-row input[type="text"] {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:.6rem .75rem;
+  color:var(--text);font-size:.85rem;
+  -webkit-appearance:none;
+}
+.add-alarm-row input[type="time"] { width:110px;flex-shrink:0; }
+.add-alarm-row input[type="text"] { flex:1;min-width:0; }
+.add-alarm-btn {
+  width:100%;padding:.7rem;border-radius:8px;
+  background:var(--accent);color:#000;
+  font-weight:800;font-size:.85rem;
+  transition:all .2s;
+}
+.add-alarm-btn:active { transform:scale(.97); }
+
+.test-notif-btn {
+  width:100%;padding:.65rem;border-radius:8px;margin-top:.5rem;
+  border:1px solid var(--border);color:var(--muted);font-size:.82rem;
+  transition:all .2s;
+}
+.test-notif-btn:active { border-color:var(--accent);color:var(--accent); }
+
+/* =====================================================
+   INVEST VIEW
+   ===================================================== */
+.invest-view { padding:1rem 1.25rem 2rem; }
+
+.invest-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;padding:1.25rem;
+  margin-bottom:.75rem;
+}
+.ic-label { font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem; }
+.ic-value { font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--accent); }
+.ic-sub { font-size:.75rem;color:var(--muted);margin-top:.25rem; }
+
+.invest-input-row { display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem; }
+.invest-input {
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;padding:.65rem .75rem;color:var(--text);font-size:.9rem;
+  font-family:'Space Mono',monospace;
+}
+.invest-input:focus { outline:none;border-color:var(--accent); }
+.invest-calc-btn {
+  padding:.65rem 1rem;background:var(--accent);color:#000;
+  border-radius:8px;font-weight:800;font-size:.82rem;
+  white-space:nowrap;transition:all .2s;
+}
+.invest-calc-btn:active { transform:scale(.97); }
+
+.calc-result {
+  background:rgba(0,255,136,.06);
+  border:1px solid rgba(0,255,136,.2);
+  border-radius:10px;padding:1rem;margin-top:.75rem;
+  display:none;
+}
+.calc-result.show { display:block; }
+.cr-row { display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;font-size:.82rem; }
+.cr-lbl { color:var(--muted); }
+.cr-val { font-family:'Space Mono',monospace;color:var(--accent);font-weight:700; }
+
+/* Checklist de pasos */
+.steps-list { display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem; }
+.step-item {
+  display:flex;align-items:flex-start;gap:.75rem;
+  background:var(--surface2);border-radius:10px;padding:.8rem;
+  border:1px solid var(--border);
+}
+.step-num {
+  width:24px;height:24px;border-radius:50%;
+  background:var(--accent-dim);color:var(--accent);
+  font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-text { font-size:.8rem;color:var(--muted);line-height:1.5; }
+.step-text strong { color:var(--text); }
+
+/* =====================================================
+   INSTALL VIEW
+   ===================================================== */
+.install-view { padding:1rem 1.25rem 2rem; }
+
+.install-hero {
+  text-align:center;padding:2rem 1rem;
+  background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(124,58,237,.08));
+  border:1px solid var(--border);border-radius:16px;margin-bottom:1.25rem;
+}
+.install-icon { font-size:3rem;margin-bottom:.75rem; }
+.install-title { font-size:1.2rem;font-weight:800;margin-bottom:.5rem; }
+.install-desc { font-size:.82rem;color:var(--muted);line-height:1.6; }
+
+.install-step {
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:1rem;margin-bottom:.6rem;
+  display:flex;gap:.75rem;align-items:flex-start;
+}
+.is-num {
+  width:28px;height:28px;border-radius:8px;
+  background:var(--accent-dim);color:var(--accent);
+  font-family:'Space Mono',monospace;font-size:.75rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.is-content {}
+.is-title { font-size:.88rem;font-weight:700;margin-bottom:.25rem; }
+.is-desc { font-size:.78rem;color:var(--muted);line-height:1.5; }
+.is-code {
+  display:inline-block;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;padding:.2rem .5rem;
+  font-family:'Space Mono',monospace;font-size:.75rem;color:var(--accent);
+  margin:.25rem 0;word-break:break-all;
+}
+
+.install-prompt-btn {
+  width:100%;padding:1rem;border-radius:12px;
+  background:var(--accent);color:#000;
+  font-weight:800;font-size:.9rem;margin-top:1rem;
+  transition:all .2s;display:none;
+}
+.install-prompt-btn.visible { display:block; }
+.install-prompt-btn:active { transform:scale(.98); }
+
+/* =====================================================
+   BOTTOM NAV
+   ===================================================== */
+.bottom-nav {
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(13,13,20,.95);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:.5rem 0 calc(.5rem + var(--safe-bot));
+  display:flex;justify-content:space-around;align-items:center;
+}
+.nav-item {
+  display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  padding:.35rem .75rem;border-radius:10px;
+  color:var(--muted);font-size:.58rem;font-weight:600;letter-spacing:.03em;
+  transition:all .2s;flex:1;
+}
+.nav-item.active { color:var(--accent); }
+.nav-icon { font-size:1.25rem;line-height:1; }
+
+/* =====================================================
+   TOAST
+   ===================================================== */
+.toast {
+  position:fixed;top:calc(var(--safe-top) + 60px);left:1rem;right:1rem;z-index:9998;
+  background:var(--surface);
+  border:1px solid var(--accent);border-radius:14px;
+  padding:1rem 1.1rem;
+  box-shadow:0 8px 32px rgba(0,0,0,.5),0 0 32px rgba(0,255,136,.1);
+  transform:translateY(-120%);opacity:0;
+  transition:all .35s cubic-bezier(.34,1.2,.64,1);
+  display:flex;align-items:center;gap:.75rem;
+}
+.toast.show { transform:translateY(0);opacity:1; }
+.toast-icon { font-size:1.4rem; }
+.toast-body {}
+.toast-title { font-weight:700;color:var(--accent);font-size:.88rem; }
+.toast-msg { font-size:.78rem;color:var(--muted);margin-top:.15rem; }
+
+/* =====================================================
+   ANIMATIONS
+   ===================================================== */
+@keyframes fadeUp {
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.fade-up { animation:fadeUp .4s ease both; }
+
+@keyframes ringAnim {
+  0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-10deg)} 40%,80%{transform:rotate(10deg)}
+}
+.ringing { animation:ringAnim .6s ease infinite;display:inline-block; }
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="splash-logo">P</div>
+  <div class="splash-title">Plan de Transformación</div>
+  <div class="splash-sub">Cargando tu camino...</div>
+</div>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="topbar-logo">plan<span>.</span>20s</div>
+  <div class="topbar-clock">
+    <div id="clock-time">--:--</div>
+    <div id="clock-date" style="font-size:.6rem"></div>
+  </div>
+</header>
+
+<!-- Progress strip -->
+<div class="progress-strip">
+  <div class="pbar-track">
+    <div class="pbar-fill" id="pbar" style="width:0%"></div>
+  </div>
+  <div class="pbar-stats">
+    <span><strong id="pd">0</strong> días ✓</span>
+    <span><strong id="pp">0%</strong> completado</span>
+    <span>Racha: <strong id="ps">0</strong> 🔥</span>
+  </div>
+</div>
+
+<!-- App -->
+<div class="app">
+
+  <!-- ① HOME -->
+  <div class="view active" id="view-home">
+    <div class="home-hero fade-up">
+      <div class="home-greeting">Buenos días, campeón</div>
+      <h1 class="home-title">Tu plan de<br><span>20 semanas</span></h1>
+      <p class="home-sub">Python · Inteligencia Artificial · Inversión. Todo empieza con un día.</p>
+    </div>
+
+    <div class="home-stats">
+      <div class="hstat">
+        <div class="hstat-val" id="hs-days">0</div>
+        <div class="hstat-lbl">Días completados</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="hs-streak">0🔥</div>
+        <div class="hstat-lbl">Racha actual</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="hs-weeks">0</div>
+        <div class="hstat-lbl">Semanas activas</div>
+      </div>
+    </div>
+
+    <div class="today-section">
+      <div class="section-label">Hoy te toca</div>
+      <div class="today-card" id="today-card">
+        <div class="today-week" id="today-week">Semana 1 · Día 1</div>
+        <div class="today-name" id="today-name">Instalación y primer programa</div>
+        <div class="today-tasks" id="today-tasks"></div>
+        <button class="today-cta" onclick="goToCurrentDay()">Ver tareas completas →</button>
+      </div>
+    </div>
+
+    <div class="quote-section">
+      <div class="section-label">Reflexión del día</div>
+      <div class="quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text" id="quote-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② PLAN -->
+  <div class="view" id="view-plan">
+    <div class="plan-view" id="plan-content"></div>
+  </div>
+
+  <!-- ③ ALARMAS -->
+  <div class="view" id="view-alarms">
+    <div class="alarms-view">
+      <div class="section-label">Alarmas activas</div>
+      <div id="alarms-list"></div>
+
+      <div class="add-alarm-form">
+        <div class="add-alarm-title">+ Nueva alarma</div>
+        <div class="add-alarm-row">
+          <input type="time" id="new-time" value="08:00">
+          <input type="text" id="new-label" placeholder="Descripción...">
+        </div>
+        <button class="add-alarm-btn" onclick="addAlarm()">Añadir alarma</button>
+        <button class="test-notif-btn" onclick="testNotif()">🔔 Probar notificación ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ INVERSIÓN -->
+  <div class="view" id="view-invest">
+    <div class="invest-view">
+      <div class="section-label">Calculadora de interés compuesto</div>
+
+      <div class="invest-card">
+        <div class="ic-label">Capital inicial (€)</div>
+        <div class="invest-input-row">
+          <input class="invest-input" type="number" id="cap" value="400" min="1">
+        </div>
+        <div class="ic-label">Aportación mensual (€)</div>
+        <div class="invest-input-row">
+          <input class="invest-input" type="number" id="monthly" value="50" min="0">
+        </div>
+        <div class="ic-label">Rentabilidad anual estimada (%)</div>
+        <div class="invest-input-row">
+          <input class="invest-input" type="number" id="rate" value="8" min="1" max="30">
+        </div>
+        <div class="ic-label">Años de inversión</div>
+        <div class="invest-input-row">
+          <input class="invest-input" type="number" id="years" value="10" min="1" max="40">
+          <button class="invest-calc-btn" onclick="calcInvest()">Calcular</button>
+        </div>
+        <div class="calc-result" id="calc-result"></div>
+      </div>
+
+      <div class="section-label">Primeros pasos con Trade Republic</div>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text">Descarga la app <strong>Trade Republic</strong> en tu móvil y crea una cuenta. El proceso tarda unos 15 minutos.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text">Verifica tu identidad con el <strong>DNI o pasaporte</strong>. La cuenta se activa en 24-48h.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text">Transfiere <strong>400€</strong> mediante transferencia bancaria desde tu cuenta habitual.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-text">Busca el ETF <strong>IWDA</strong> (iShares Core MSCI World) y compra con todo el capital disponible.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-text">Activa un <strong>plan de ahorro automático</strong> de 20-50€/mes para que el dinero trabaje solo.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div class="step-text">No lo toques. No vendas cuando baje. <strong>El tiempo es tu mayor aliado.</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ INSTALAR -->
+  <div class="view" id="view-install">
+    <div class="install-view">
+      <div class="install-hero">
+        <div class="install-icon">📱</div>
+        <div class="install-title">Instala la app</div>
+        <div class="install-desc">Añade este plan a tu pantalla de inicio para acceder como una app nativa, sin navegador y con notificaciones.</div>
+      </div>
+
+      <button class="install-prompt-btn" id="install-btn" onclick="installPWA()">
+        ⬇️ Instalar en este dispositivo
+      </button>
+
+      <div class="section-label" style="margin-top:1rem">Instrucciones manuales</div>
+
+      <div class="install-step">
+        <div class="is-num">1</div>
+        <div class="is-content">
+          <div class="is-title">Sube los archivos a GitHub Pages (gratis)</div>
+          <div class="is-desc">Ve a <strong>github.com</strong>, crea una cuenta gratuita y crea un repositorio nuevo llamado <span class="is-code">mi-plan</span>. Sube todos los archivos de la carpeta del plan.</div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="is-num">2</div>
+        <div class="is-content">
+          <div class="is-title">Activa GitHub Pages</div>
+          <div class="is-desc">En tu repositorio ve a <strong>Settings → Pages</strong> y selecciona la rama <span class="is-code">main</span> como fuente. GitHub te dará una URL del tipo <span class="is-code">tuusuario.github.io/mi-plan</span></div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="is-num">3</div>
+        <div class="is-content">
+          <div class="is-title">Abre la URL en tu móvil</div>
+          <div class="is-desc">En <strong>Chrome (Android)</strong>: toca los tres puntos → "Añadir a pantalla de inicio". En <strong>Safari (iPhone)</strong>: toca el botón compartir → "Añadir a pantalla de inicio".</div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="is-num">4</div>
+        <div class="is-content">
+          <div class="is-title">¡Listo! Aparece en tu pantalla</div>
+          <div class="is-desc">La app aparecerá con su propio icono, se abrirá sin barra de navegador y funcionará sin conexión a internet gracias al Service Worker.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="navigate('home')">
+    <span class="nav-icon">🏠</span>Inicio
+  </button>
+  <button class="nav-item" id="nav-plan" onclick="navigate('plan')">
+    <span class="nav-icon">📅</span>Plan
+  </button>
+  <button class="nav-item" id="nav-alarms" onclick="navigate('alarms')">
+    <span class="nav-icon">⏰</span>Alarmas
+  </button>
+  <button class="nav-item" id="nav-invest" onclick="navigate('invest')">
+    <span class="nav-icon">📈</span>Inversión
+  </button>
+  <button class="nav-item" id="nav-install" onclick="navigate('install')">
+    <span class="nav-icon">⬇️</span>Instalar
+  </button>
+</nav>
+
+<!-- Day detail modal -->
+<div class="day-modal" id="day-modal" onclick="closeDayModal(event)">
+  <div class="day-modal-sheet">
+    <div class="dm-handle"></div>
+    <button class="dm-close" onclick="closeDayModalBtn()">✕</button>
+    <div class="dm-daynum" id="dm-daynum"></div>
+    <div class="dm-title" id="dm-title"></div>
+    <div id="dm-body"></div>
+    <button class="dm-complete-btn" id="dm-complete-btn" onclick="toggleDayComplete()"></button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toast-icon">🔔</div>
+  <div class="toast-body">
+    <div class="toast-title" id="toast-title">Alarma</div>
+    <div class="toast-msg" id="toast-msg"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const WEEKS = {
+  1:{title:"Variables y primeros pasos",phase:"Fase 1 — Python Base",days:[
+    {name:"Instalación y primer programa",tags:["python","habit"],tasks:{"Mañana":[{t:"python",x:"Descarga e instala Python desde python.org (versión 3.12+)"},{t:"python",x:"Instala VS Code desde code.visualstudio.com"},{t:"python",x:"Instala la extensión de Python en VS Code"}],"Tarde (1h)":[{t:"python",x:"Escribe tu primer programa: print('Hola, mundo')"},{t:"python",x:"Experimenta con print() con diferentes textos"},{t:"habit",x:"Anota en un cuaderno qué quieres lograr con Python en 6 meses"}],"Inversión":[{t:"invest",x:"Descarga Trade Republic y comienza la creación de cuenta (15 min)"}]}},
+    {name:"Variables numéricas",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Ve el vídeo 2 de Píldoras Informáticas en YouTube"},{t:"python",x:"Practica: crea variables capital=800, tasa=0.08, años=10"},{t:"python",x:"Calcula con Python cuánto serán tus 800€ en 10 años al 8% anual"}]}},
+    {name:"Variables de texto (strings)",tags:["python","invest"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende a crear y concatenar strings"},{t:"python",x:"Ejercicio: un programa que diga 'Mi capital inicial es: X euros'"},{t:"python",x:"Aprende f-strings: f'Mi capital es {capital} euros'"},{t:"invest",x:"Completa la verificación de identidad en Trade Republic"}]}},
+    {name:"Input y tipos de datos",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende la función input() para pedir datos al usuario"},{t:"python",x:"Aprende int(), float(), str() para convertir tipos"},{t:"python",x:"Ejercicio: pide el capital y la tasa y calcula el resultado"}]}},
+    {name:"Condicionales if/else",tags:["python","invest"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende if, elif, else con ejemplos simples"},{t:"python",x:"Ejercicio: el programa dice si alcanzarás 5.000€ antes de 10 años"},{t:"invest",x:"Transfiere los primeros 400€ a Trade Republic"}]}},
+    {name:"Proyecto integrador semana 1",tags:["python","invest"],tasks:{"Mañana (1.5h)":[{t:"python",x:"Construye la Calculadora de Interés Compuesto versión 1.0"},{t:"python",x:"Debe pedir: capital inicial, tasa anual y años"},{t:"python",x:"Debe mostrar el resultado final con un mensaje claro"},{t:"invest",x:"Compra tu primer ETF: busca IWDA en Trade Republic e invierte 400€"}],"Revisión":[{t:"habit",x:"Anota qué aprendiste esta semana y qué fue difícil"}]}},
+    {name:"Descanso activo",tags:["habit","invest"],tasks:{"Descanso":[{t:"habit",x:"No programes hoy. El cerebro consolida aprendizajes al descansar"},{t:"habit",x:"Lee 20 minutos sobre inversión: busca 'qué es un ETF' en YouTube"},{t:"invest",x:"Activa el plan de ahorro automático de 20€/mes en Trade Republic"}]}}
+  ]},
+  2:{title:"Bucles — que el código trabaje por ti",phase:"Fase 1 — Python Base",days:[
+    {name:"Bucle for básico",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende for i in range(10): con ejemplos"},{t:"python",x:"Ejercicio: imprime los primeros 10 años de crecimiento de tu inversión"},{t:"python",x:"Experimenta cambiando el rango y el paso"}]}},
+    {name:"Bucle while",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende while con condición de parada"},{t:"python",x:"Ejercicio: ¿en cuántos años llegará tu inversión a 2.000€?"},{t:"python",x:"Aprende break para evitar bucles infinitos"}]}},
+    {name:"Listas",tags:["python","invest"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende a crear y recorrer listas"},{t:"python",x:"Ejercicio: guarda en una lista el capital de cada año y muéstralos todos"},{t:"invest",x:"Revisa tu cartera en Trade Republic — observa cómo fluctúa sin preocuparte"}]}},
+    {name:"Manipulación de listas",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende append, remove, len, max, min, sum"},{t:"python",x:"Ejercicio: calcula el crecimiento promedio por año de tu proyección"}]}},
+    {name:"Tabla de inversión completa",tags:["python","habit"],tasks:{"Tarde (1h)":[{t:"python",x:"Construye una tabla: año, capital y ganancia acumulada"},{t:"python",x:"Usa f-strings para que las columnas sean legibles"},{t:"habit",x:"Explícale el código a alguien: enseñar es la mejor forma de aprender"}]}},
+    {name:"Proyecto semana 2",tags:["python"],tasks:{"Mañana (2h)":[{t:"python",x:"Amplía la calculadora: ahora pide también aportación mensual"},{t:"python",x:"Muestra la tabla completa año a año con las aportaciones"},{t:"python",x:"Añade: ¿cuándo alcanzarás 10.000€?"}]}},
+    {name:"Descanso + lectura",tags:["habit","invest"],tasks:{"Descanso":[{t:"habit",x:"Descansa. Revisa qué errores cometiste esta semana y cómo los resolviste"},{t:"invest",x:"Lee sobre la diferencia entre ETF de acumulación y distribución"}]}}
+  ]},
+  3:{title:"Funciones — código organizado",phase:"Fase 1 — Python Base",days:[
+    {name:"Qué es una función",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende def, parámetros y return"},{t:"python",x:"Escribe una función calcular_interes(capital, tasa, años)"},{t:"python",x:"Llámala con diferentes argumentos"}]}},
+    {name:"Parámetros y valores por defecto",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende parámetros con valor por defecto: def f(x, tasa=0.08)"},{t:"python",x:"Ejercicio: tu función de interés tiene tasa=0.08 por defecto"}]}},
+    {name:"Funciones que devuelven listas",tags:["python","invest"],tasks:{"Tarde (1h)":[{t:"python",x:"Una función puede devolver listas completas con return"},{t:"python",x:"Escribe generar_tabla(capital, tasa, años) que devuelva lista de capitales"},{t:"invest",x:"Comprueba si Trade Republic procesó tu plan automático"}]}},
+    {name:"Refactorización",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Toma todo el código de semanas anteriores y conviértelo en funciones"},{t:"python",x:"El programa principal (main) debería tener menos de 10 líneas"},{t:"python",x:"Este proceso se llama refactorizar: es vital en el trabajo real"}]}},
+    {name:"Módulos e imports",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Aprende: import math, from math import sqrt"},{t:"python",x:"Usa el módulo math para cálculos financieros más precisos"},{t:"python",x:"Crea tu propio módulo: mueve funciones a finanzas.py e impórtalo"}]}},
+    {name:"Proyecto semana 3",tags:["python","habit"],tasks:{"Mañana (2h)":[{t:"python",x:"Crea una calculadora financiera modular con funciones bien separadas"},{t:"python",x:"Debe tener: calcular_interes(), generar_tabla(), evaluar_meta()"},{t:"python",x:"Código limpio, con comentarios en cada función"}]}},
+    {name:"Descanso",tags:["habit","invest"],tasks:{"Descanso":[{t:"habit",x:"Revisa tu cuaderno de progreso. ¿Qué ha cambiado en ti estas 3 semanas?"},{t:"invest",x:"Busca en YouTube: 'Por qué el 90% de inversores no baten al mercado'"}]}}
+  ]},
+  4:{title:"Archivos y datos del mundo real",phase:"Fase 1 — Python Base",days:[
+    {name:"Leer y escribir archivos de texto",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende open(), read(), write(), with statement"},{t:"python",x:"Ejercicio: guarda la tabla de tu calculadora en un archivo .txt"}]}},
+    {name:"CSV con Python",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende el módulo csv para leer y escribir archivos CSV"},{t:"python",x:"Ejercicio: exporta tu tabla de inversión como CSV y ábrela en Excel"}]}},
+    {name:"Pandas básico",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Instala pandas: pip install pandas en la terminal"},{t:"python",x:"Aprende DataFrame, read_csv, head(), describe()"},{t:"python",x:"Lee un CSV de gastos que tú mismo crees con datos ficticios"}]}},
+    {name:"Análisis con Pandas",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende groupby, sum, mean sobre un DataFrame"},{t:"python",x:"Ejercicio: analiza cuánto gastas por categoría en tu CSV de gastos"}]}},
+    {name:"Excel con OpenPyXL",tags:["python","invest"],tasks:{"Tarde":[{t:"python",x:"Instala openpyxl: pip install openpyxl"},{t:"python",x:"Crea un archivo Excel desde Python con tu tabla de inversión"},{t:"invest",x:"Descarga el extracto de Trade Republic y guárdalo"}]}},
+    {name:"Proyecto final Fase 1",tags:["python","habit"],tasks:{"Mañana (3h)":[{t:"python",x:"PROYECTO: Analizador personal de finanzas"},{t:"python",x:"Lee un Excel con gastos mensuales ficticios"},{t:"python",x:"Calcula cuánto puedes ahorrar e invertir cada mes"},{t:"python",x:"Genera un Excel de salida con análisis y proyección a 10 años"},{t:"habit",x:"Este proyecto ya es algo que podrías vender"}]}},
+    {name:"Celebración y planificación",tags:["habit","invest"],tasks:{"Cierre Fase 1":[{t:"habit",x:"¡Completaste la Fase 1! 4 semanas de programación diaria."},{t:"habit",x:"Compara tu código de la semana 1 con el de la semana 4"},{t:"invest",x:"Revisa el rendimiento de tu ETF. Anota el valor actual"}]}}
+  ]},
+  5:{title:"Consolidación y proyecto personal",phase:"Fase 1 — Python Base",days:[
+    {name:"Repaso de errores comunes",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Revisa todos los errores que tuviste en semanas anteriores"},{t:"python",x:"Busca en Google cada tipo de error y entiende por qué ocurre"},{t:"python",x:"Crea una lista personal de 'errores frecuentes y sus soluciones'"}]}},
+    {name:"Diccionarios",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende diccionarios: clave-valor, el tipo de dato más usado en APIs"},{t:"python",x:"Ejercicio: guarda datos de tu portafolio como diccionario"}]}},
+    {name:"Manejo de errores (try/except)",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende try, except, finally para manejar errores"},{t:"python",x:"Añade manejo de errores a tu calculadora"}]}},
+    {name:"Comprensión de listas",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende list comprehensions: [x*2 for x in lista]"},{t:"python",x:"Es la forma pythónica de crear listas: más corta y legible"}]}},
+    {name:"Proyecto libre",tags:["python","habit"],tasks:{"Tarde":[{t:"python",x:"Construye algo que TÚ quieras usar: conversor, quiz, generador..."},{t:"habit",x:"La motivación intrínseca es el motor del aprendizaje sostenido"}]}},
+    {name:"Preparación para Fase 2",tags:["python","invest"],tasks:{"Mañana":[{t:"python",x:"Lee la documentación de la API de OpenAI: platform.openai.com/docs"},{t:"python",x:"Crea una cuenta en OpenAI y explora el playground"},{t:"invest",x:"¿Puedes aumentar la aportación mensual a Trade Republic?"}]}},
+    {name:"Descanso y difusión",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Comparte tu proyecto con alguien (familia, amigo, red social)"},{t:"habit",x:"Busca 'make.com tutorial' en YouTube: anticipa la siguiente fase"}]}}
+  ]},
+  6:{title:"Práctica intensiva y GitHub",phase:"Fase 1 — Python Base",days:[
+    {name:"Proyecto semana — Día 1: estructura",tags:["python"],tasks:{"Cada día (1h)":[{t:"python",x:"Construye durante 5 días un gestor de gastos con menú interactivo"},{t:"python",x:"Hoy: estructura el programa y crea el menú principal"}]}},
+    {name:"Proyecto — Día 2: agregar gastos",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Implementa la función para agregar nuevos gastos"},{t:"python",x:"Guárdalos en una lista de diccionarios"}]}},
+    {name:"Proyecto — Día 3: ver resumen",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Implementa la vista de resumen: total por categoría y total general"},{t:"python",x:"Usa pandas si puedes: es práctica para la Fase 2"}]}},
+    {name:"Proyecto — Día 4: guardar y cargar",tags:["python"],tasks:{"Tarde (1h)":[{t:"python",x:"Guarda los gastos en CSV al salir y cárgalos al iniciar"},{t:"python",x:"El programa ahora persiste datos entre sesiones"}]}},
+    {name:"Proyecto — Día 5: pulir y probar",tags:["python","habit"],tasks:{"Tarde (1h)":[{t:"python",x:"Refactoriza el código, añade comentarios, manejo de errores"},{t:"habit",x:"Prueba el programa como si fueses un usuario nuevo y arregla lo que falle"}]}},
+    {name:"GitHub y portfolio",tags:["habit"],tasks:{"Mañana":[{t:"habit",x:"Crea una cuenta en GitHub (github.com) — es el CV de un programador"},{t:"habit",x:"Sube todos tus proyectos de las 6 semanas"},{t:"habit",x:"Escribe un README básico explicando qué hace cada proyecto"}]}},
+    {name:"Revisión y transición a Fase 2",tags:["habit","invest"],tasks:{"Cierre":[{t:"habit",x:"Llevas 6 semanas. La Fase 2 es donde empieza la magia de la IA."},{t:"invest",x:"Revisa tu ETF. Anota rendimiento acumulado en tu cuaderno"}]}}
+  ]},
+  7:{title:"APIs REST — hablar con el mundo",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Qué es una API y HTTP",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Entiende GET, POST, JSON y por qué las APIs usan HTTP"},{t:"python",x:"Usa el navegador para ver una API pública: api.coindesk.com/v1/bpi/currentprice.json"}]}},
+    {name:"Librería requests",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Instala requests: pip install requests"},{t:"python",x:"Llama a una API de tipo de cambio y muestra el resultado en Python"}]}},
+    {name:"Procesar JSON",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende a navegar respuestas JSON como diccionarios anidados"},{t:"python",x:"Ejercicio: muestra el precio del Bitcoin y EUR/USD desde APIs gratuitas"}]}},
+    {name:"APIs con autenticación",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende API keys y headers de autorización"},{t:"python",x:"Usa una API gratuita que requiera key (por ejemplo OpenWeatherMap)"}]}},
+    {name:"Monitor de inversión",tags:["python","invest"],tasks:{"Tarde":[{t:"python",x:"Construye un script que consulte precios de índices bursátiles"},{t:"python",x:"Que muestre cuánto valdrían tus 400€ invertidos hace X meses"},{t:"invest",x:"Configura alertas de precio en Trade Republic"}]}},
+    {name:"Repaso y revisión",tags:["python","habit"],tasks:{"Fin de semana":[{t:"python",x:"Repasa conceptos de la semana con tutoriales de YouTube"},{t:"habit",x:"Documenta en GitHub lo que construiste esta semana"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Revisa tu progreso global: ¿cómo te sientes con el código?"}]}}
+  ]},
+  8:{title:"OpenAI API — tu primer producto con IA",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Setup OpenAI",tags:["python"],tasks:{"Tarde":[{t:"python",x:"pip install openai — configura tu API key como variable de entorno"},{t:"python",x:"Haz tu primera llamada a gpt-4o-mini y muestra la respuesta"}]}},
+    {name:"Chat con historial",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Aprende cómo funciona el array de mensajes (roles: system, user, assistant)"},{t:"python",x:"Construye un chatbot simple en la terminal que recuerde el contexto"}]}},
+    {name:"System prompts",tags:["python"],tasks:{"Tarde":[{t:"python",x:"El system prompt define el comportamiento del modelo"},{t:"python",x:"Crea un asistente especializado en finanzas personales"}]}},
+    {name:"Procesamiento de texto",tags:["python"],tasks:{"Tarde":[{t:"python",x:"Construye un script que lea un email y genere una respuesta automática"},{t:"python",x:"Este es exactamente el tipo de automatización por la que las empresas pagan"}]}},
+    {name:"Clasificador de emails",tags:["python","habit"],tasks:{"Tarde":[{t:"python",x:"Lee un archivo con 10 emails ficticios"},{t:"python",x:"Clasifícalos automáticamente: urgente / informativo / spam"},{t:"python",x:"Genera un borrador de respuesta para los urgentes"},{t:"habit",x:"Este proyecto ya tiene valor comercial real"}]}},
+    {name:"Documentar y publicar",tags:["habit"],tasks:{"Fin de semana":[{t:"habit",x:"Añade el proyecto a GitHub con un README bien escrito"},{t:"habit",x:"Anota posibles clientes que necesitarían este sistema"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Reflexiona: ¿qué podrías vender ya con lo que sabes?"}]}}
+  ]},
+  9:{title:"Automatización avanzada",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Email automático con IA",tags:["python"],tasks:{"Semana":[{t:"python",x:"Conecta IA con email (smtplib) para respuestas automáticas reales"},{t:"python",x:"Aprende a enviar emails desde Python con formato HTML"}]}},
+    {name:"Extracción de PDFs",tags:["python"],tasks:{"Semana":[{t:"python",x:"Instala PyPDF2 o pdfplumber: pip install pdfplumber"},{t:"python",x:"Extrae texto de un PDF y pásalo a la IA para resumirlo"}]}},
+    {name:"Pipeline completo",tags:["python"],tasks:{"Semana":[{t:"python",x:"Sistema que lee PDFs, los resume con IA y envía el resumen por email"},{t:"python",x:"Este pipeline automatiza horas de trabajo manual"}]}},
+    {name:"Publicar en LinkedIn",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Crea perfil en LinkedIn como 'Desarrollador de automatizaciones con IA'"},{t:"habit",x:"Publica el proyecto con un vídeo corto de demostración"}]}},
+    {name:"Ampliar funcionalidades",tags:["python"],tasks:{"Semana":[{t:"python",x:"Añade manejo de errores robusto al pipeline"},{t:"python",x:"Añade logging para registrar qué documentos se procesaron y cuándo"}]}},
+    {name:"Revisión y GitHub",tags:["habit","invest"],tasks:{"Fin de semana":[{t:"habit",x:"Documenta todo en GitHub"},{t:"invest",x:"Revisa tu portafolio — van más de 2 meses de inversión"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Revisa tus notas desde la semana 1. La distancia muestra el progreso."}]}}
+  ]},
+  10:{title:"LangChain — aplicaciones IA complejas",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Instalar y explorar LangChain",tags:["python"],tasks:{"Semana":[{t:"python",x:"pip install langchain langchain-openai"},{t:"python",x:"Entiende los conceptos: chains, prompts, memory, agents"}]}},
+    {name:"Chains básicas",tags:["python"],tasks:{"Semana":[{t:"python",x:"Construye tu primera chain: entrada → procesamiento IA → salida"},{t:"python",x:"Experimenta encadenando varias llamadas al modelo"}]}},
+    {name:"Memory — chatbot con memoria",tags:["python"],tasks:{"Semana":[{t:"python",x:"Añade ConversationBufferMemory a tu chatbot"},{t:"python",x:"Ahora recuerda el contexto de toda la conversación"}]}},
+    {name:"RAG — responder sobre documentos",tags:["python"],tasks:{"Semana":[{t:"python",x:"Aprende Retrieval Augmented Generation (RAG)"},{t:"python",x:"El modelo responde preguntas sobre TUS documentos propios"}]}},
+    {name:"Proyecto: asistente de documentos",tags:["python","habit"],tasks:{"Semana":[{t:"python",x:"Construye un asistente que responde preguntas sobre un PDF que tú le des"},{t:"habit",x:"Este es un producto que pequeñas empresas pagarían fácilmente 500€"}]}},
+    {name:"Publicar y documentar",tags:["habit","invest"],tasks:{"Fin de semana":[{t:"habit",x:"Sube a GitHub con demo en vídeo"},{t:"invest",x:"Añade aportación extra al ETF si puedes"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Llevas 10 semanas. A la mitad del plan. ¿Qué te sorprende más de ti?"}]}}
+  ]},
+  11:{title:"Make y Zapier — sin código",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Introducción a Make",tags:["python","habit"],tasks:{"Semana":[{t:"python",x:"Crea cuenta en make.com — plan gratuito es suficiente"},{t:"habit",x:"Explora la interfaz: entiende módulos, conexiones y escenarios"}]}},
+    {name:"Primer flujo Make",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Flujo: cuando llegue email → guardar datos en Google Sheets"},{t:"habit",x:"Estos flujos ahorran horas de trabajo manual a cualquier negocio"}]}},
+    {name:"Flujo con IA integrada",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Email entrante → GPT lo clasifica → guarda en Notion con categoría"},{t:"habit",x:"Añade una notificación de Telegram cuando llegue email urgente"}]}},
+    {name:"Explorar Zapier",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Crea cuenta en zapier.com y replica el flujo anterior"},{t:"habit",x:"Compara Make vs Zapier: precios, facilidad, potencia"}]}},
+    {name:"Flujo para un negocio real",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Diseña un flujo para un negocio local que conozcas"},{t:"habit",x:"Calcula cuántas horas semanales les ahorraría — ese es tu argumento de venta"}]}},
+    {name:"Documentar como servicio",tags:["habit"],tasks:{"Fin de semana":[{t:"habit",x:"Escribe una propuesta de servicio: 'Te creo este flujo por X euros'"},{t:"habit",x:"Define tu primer precio: entre 150€ y 400€ según la complejidad"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Descansa. La próxima semana construyes tu proyecto IA más ambicioso."}]}}
+  ]},
+  12:{title:"Proyecto IA final — algo vendible",phase:"Fase 2 — IA y APIs",days:[
+    {name:"Elegir y planificar el proyecto",tags:["python","habit"],tasks:{"Lunes":[{t:"python",x:"Opciones: chatbot para web / resumen de documentos / automatizador de emails"},{t:"habit",x:"Elige el que más te entusiasme. La motivación es el mejor combustible"},{t:"python",x:"Dibuja en papel la arquitectura: entradas, proceso, salidas"}]}},
+    {name:"Estructura y base del código",tags:["python"],tasks:{"Martes":[{t:"python",x:"Crea el repositorio en GitHub y la estructura de carpetas"},{t:"python",x:"Escribe el código base: funciones vacías con sus docstrings"}]}},
+    {name:"Funcionalidad principal",tags:["python"],tasks:{"Miércoles":[{t:"python",x:"Implementa el núcleo del proyecto: la parte que hace el trabajo real"},{t:"python",x:"Prueba con datos reales y ajusta"}]}},
+    {name:"Pulir y añadir robustez",tags:["python"],tasks:{"Jueves":[{t:"python",x:"Añade manejo de errores, logging y mensajes claros al usuario"},{t:"python",x:"Prueba casos extremos: ¿qué pasa si el input está vacío?"}]}},
+    {name:"Demo y vídeo",tags:["habit"],tasks:{"Viernes":[{t:"habit",x:"Graba un vídeo de 2 minutos mostrando el proyecto en funcionamiento"},{t:"habit",x:"Escribe el README completo: qué hace, cómo instalarlo, casos de uso"}]}},
+    {name:"Publicar y anunciar",tags:["habit","invest"],tasks:{"Sábado":[{t:"habit",x:"Publica en GitHub, LinkedIn y un grupo de emprendedores en español"},{t:"invest",x:"Revisa tu portafolio de inversión: ya van 3 meses. Anota el crecimiento"}]}},
+    {name:"Descanso y reflexión",tags:["habit"],tasks:{"Domingo":[{t:"habit",x:"Llevas 12 semanas. Tienes proyectos reales. Eso ya te distingue de la mayoría."}]}}
+  ]},
+  13:{title:"Portfolio profesional",phase:"Fase 3 — Freelance",days:[
+    {name:"GitHub impecable",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Foto profesional, bio clara, 3-4 proyectos destacados con README completo"},{t:"habit",x:"Pin tus mejores proyectos para que sean lo primero que ve quien visita tu perfil"}]}},
+    {name:"LinkedIn como desarrollador IA",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Titular: 'Desarrollador de automatizaciones con IA para pequeños negocios'"},{t:"habit",x:"Sección 'Sobre mí': qué haces, a quién ayudas, qué resultados generas"}]}},
+    {name:"Casos de uso con ROI",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Escribe 3 casos concretos: 'Este sistema ahorra 3h/día a un negocio'"},{t:"habit",x:"El ROI (retorno de inversión) es tu argumento más poderoso de venta"}]}},
+    {name:"Portfolio web simple",tags:["habit","python"],tasks:{"Semana":[{t:"python",x:"Opción A: usa GitHub Pages para una página HTML simple como portfolio"},{t:"habit",x:"Opción B: un PDF de 2 páginas con tus proyectos y casos de uso"}]}},
+    {name:"Testimonios y prueba social",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Contacta a alguien que conozcas y ofréce hacerle algo gratis a cambio de testimonio"},{t:"habit",x:"Un testimonio real vale más que diez descripciones propias"}]}},
+    {name:"Revisión del portfolio",tags:["habit","invest"],tasks:{"Fin de semana":[{t:"habit",x:"Pide feedback a alguien de confianza: ¿queda claro qué ofreces?"},{t:"invest",x:"Revisa inversión y ajusta aportación mensual si generaste algún ingreso"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Celebra: tienes un portfolio real. La mayoría de aspirantes no llega aquí."}]}}
+  ]},
+  14:{title:"Fiverr y Upwork",phase:"Fase 3 — Freelance",days:[
+    {name:"Perfil en Fiverr",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Foto profesional, descripción clara, idiomas y habilidades"},{t:"habit",x:"Primer gig: 'Creo automatizaciones con IA para tu negocio'"}]}},
+    {name:"Perfil en Upwork",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Completa el 100% del perfil — la plataforma lo premia con más visibilidad"},{t:"habit",x:"Incluye el portfolio y los proyectos de GitHub"}]}},
+    {name:"Tus primeros gigs en Fiverr",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Publica 3 gigs con diferentes servicios y precios"},{t:"habit",x:"Precio inicial bajo para conseguir las primeras valoraciones"}]}},
+    {name:"Primeras propuestas en Upwork",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Aplica a 5 trabajos con propuestas MUY personalizadas — no uses plantillas"},{t:"habit",x:"La primera línea de tu propuesta debe demostrar que leíste el proyecto"}]}},
+    {name:"Grupos de emprendedores",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Únete a 5 grupos de Facebook/Telegram de emprendedores hispanohablantes"},{t:"habit",x:"Ofrece algo gratuito o muy barato a cambio de testimonio y caso de uso"}]}},
+    {name:"Seguimiento y persistencia",tags:["habit"],tasks:{"Fin de semana":[{t:"habit",x:"Revisa las propuestas enviadas. ¿Alguna respuesta? Si no, mejora el texto."},{t:"habit",x:"La venta es un juego de números: más propuestas = más probabilidades"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"El primer 'no' (o el silencio) no es fracaso. Es información."}]}}
+  ]},
+  15:{title:"Primeros clientes reales",phase:"Fase 3 — Freelance",days:[
+    {name:"Estrategia de outreach directo",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Envía 10 mensajes directos a pequeños negocios locales"},{t:"habit",x:"El mensaje debe ser corto, específico y centrado en su problema, no en ti"}]}},
+    {name:"La oferta irresistible del inicio",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Precio muy reducido (50-100€) o gratis a cambio de testimonio real"},{t:"habit",x:"El objetivo NO es el dinero: es el caso de éxito que te abre las siguientes puertas"}]}},
+    {name:"Primer cliente — onboarding",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Define claramente el alcance: qué entregas, cuándo, qué necesitas de ellos"},{t:"habit",x:"Pon todo por escrito aunque sea informal — evita malentendidos"}]}},
+    {name:"Entrega y seguimiento",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Entrega antes de lo prometido si puedes — superar expectativas fideliza"},{t:"habit",x:"Pide feedback durante el proceso, no solo al final"}]}},
+    {name:"Pedir el testimonio",tags:["habit","invest"],tasks:{"Semana":[{t:"habit",x:"Una vez entregado y validado, pide el testimonio con preguntas concretas"},{t:"invest",x:"Si ingresas algo esta semana: el 30% va al ETF automáticamente"}]}},
+    {name:"Aprender del proceso",tags:["habit"],tasks:{"Fin de semana":[{t:"habit",x:"¿Qué fue difícil? ¿Qué cambiarías? ¿Qué te sorprendió?"},{t:"habit",x:"Documenta el proceso: se convierte en tu plantilla para el próximo cliente"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Un cliente, aunque sea pequeño, lo cambia todo mentalmente. Celebra."}]}}
+  ]},
+  16:{title:"Escalar y mejorar",phase:"Fase 3 — Freelance",days:[
+    {name:"Feedback y mejora del servicio",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Pide feedback detallado a tu primer cliente y mejora el servicio"},{t:"habit",x:"Cada feedback es oro: te dice exactamente qué mejorar"}]}},
+    {name:"Plantilla de onboarding",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Documenta el proceso que seguiste: crea una plantilla reutilizable"},{t:"habit",x:"Cuanto más estandarizado el proceso, más eficiente eres"}]}},
+    {name:"Segundo y tercer cliente",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Busca el segundo cliente usando el caso del primero como argumento"},{t:"habit",x:"'Le hice esto a X negocio y ahorraron 3h/día. ¿Te interesa lo mismo?'"}]}},
+    {name:"Mejorar técnicamente",tags:["python"],tasks:{"Semana":[{t:"python",x:"Añade una feature que el cliente pidió y no tenías"},{t:"python",x:"Cada proyecto real te enseña más que diez tutoriales"}]}},
+    {name:"Reputación online",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Publica en LinkedIn sobre el resultado del proyecto (con permiso del cliente)"},{t:"habit",x:"El contenido orgánico atrae clientes pasivamente"}]}},
+    {name:"Revisión financiera",tags:["habit","invest"],tasks:{"Fin de semana":[{t:"habit",x:"¿Cuánto has ingresado hasta ahora? Proyecta a 3 meses"},{t:"invest",x:"Aumenta la aportación mensual al ETF proporcional a tus nuevos ingresos"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Llevas 16 semanas. Tienes clientes. Tienes inversión. Eso es real."}]}}
+  ]},
+  17:{title:"Pricing — cobrar lo que vales",phase:"Fase 3 — Freelance",days:[
+    {name:"Mentalidad de pricing basado en valor",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Principio base: cobra basándote en el valor que generas, no en horas"},{t:"habit",x:"Si ahorras 3h/día = 60h/mes = 600-900€ de valor → puedes cobrar 800€ por implementarlo"}]}},
+    {name:"Tus 3 paquetes de servicio",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Básico (150-200€): automatización simple, un proceso, entrega en 3 días"},{t:"habit",x:"Estándar (400-600€): sistema completo, soporte 30 días"},{t:"habit",x:"Premium (1.000-1.500€): solución a medida, integración compleja, soporte 3 meses"}]}},
+    {name:"Actualizar perfiles",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Actualiza Fiverr y Upwork con los nuevos precios y paquetes"},{t:"habit",x:"Añade el testimonio de tu primer cliente a todos los perfiles"}]}},
+    {name:"La conversación de ventas",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Aprende a descubrir el problema antes de ofrecer el precio"},{t:"habit",x:"La pregunta más poderosa: '¿Cuánto tiempo dedicas actualmente a esto cada semana?'"}]}},
+    {name:"Superar objeciones de precio",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"La objeción 'es caro' suele significar 'no veo el valor'"},{t:"habit",x:"Respuesta: 'Si esto te ahorra X horas/mes, ¿cuánto vale eso para ti?'"}]}},
+    {name:"Revisión y práctica",tags:["habit","invest"],tasks:{"Fin de semana":[{t:"habit",x:"Practica la conversación de ventas con alguien de confianza"},{t:"invest",x:"Calcula: si tu ETF sube un 8% anual, ¿cuánto tendrás en 10 años con tus aportaciones actuales?"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Saber cobrar bien es tan importante como saber programar bien."}]}}
+  ]},
+  18:{title:"Automatiza tu propio negocio",phase:"Fase 3 — Freelance",days:[
+    {name:"Sistema de propuestas automático",tags:["python"],tasks:{"Semana":[{t:"python",x:"Crea una plantilla de propuesta que se personaliza automáticamente"},{t:"python",x:"Script Python: rellena nombre, problema y precio según el cliente"}]}},
+    {name:"CRM simple en Google Sheets",tags:["python"],tasks:{"Semana":[{t:"python",x:"Crea un sistema de seguimiento de clientes conectado a tus emails"},{t:"python",x:"Columnas: nombre, estado, siguiente acción, fecha límite"}]}},
+    {name:"Contenido en LinkedIn",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Dedica 2h a crear contenido sobre automatización para LinkedIn"},{t:"habit",x:"El contenido consistente atrae clientes de forma pasiva"}]}},
+    {name:"Sistema de facturación simple",tags:["habit"],tasks:{"Semana":[{t:"habit",x:"Investiga opciones simples: Holded, Factura Directa o una plantilla Word"},{t:"habit",x:"En España necesitas facturar correctamente desde el primer euro"}]}},
+    {name:"Revisión y optimización",tags:["python","invest"],tasks:{"Semana":[{t:"python",x:"¿Qué parte de tu proceso como freelancer consume más tiempo? Automatízala"},{t:"invest",x:"Con ingresos freelance estables: aumenta aportación a 50-100€/mes"}]}},
+    {name:"Plan de los próximos 3 meses",tags:["habit"],tasks:{"Fin de semana":[{t:"habit",x:"Define 3 objetivos concretos para las próximas 12 semanas"},{t:"habit",x:"Objetivo 1: X clientes. Objetivo 2: X€ de ingresos. Objetivo 3: X€ invertidos."}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Un negocio bien automatizado funciona aunque tú no estés mirando."}]}}
+  ]},
+  19:{title:"Inversión avanzada",phase:"Fase 3 — Freelance",days:[
+    {name:"Diversificación por clase de activo",tags:["invest"],tasks:{"Semana":[{t:"invest",x:"Aprende la diferencia entre renta variable (acciones) y renta fija (bonos)"},{t:"invest",x:"Para tu edad y horizonte temporal, la renta variable es la opción más adecuada"}]}},
+    {name:"Añadir mercados emergentes",tags:["invest"],tasks:{"Semana":[{t:"invest",x:"Investiga el ETF EIMI (iShares MSCI Emerging Markets) como complemento"},{t:"invest",x:"Una cartera 80% IWDA + 20% EIMI es muy sólida para empezar"}]}},
+    {name:"Rebalanceo de cartera",tags:["invest"],tasks:{"Semana":[{t:"invest",x:"Aprende el concepto de rebalanceo: restablecer los porcentajes originales"},{t:"invest",x:"En España el rebalanceo vendiendo genera evento fiscal — ten en cuenta el coste"}]}},
+    {name:"Plan de Pensiones",tags:["invest"],tasks:{"Semana":[{t:"invest",x:"Investiga los Planes de Pensiones: deducción fiscal de hasta el 30% del salario"},{t:"invest",x:"Contras: el dinero queda bloqueado hasta jubilación (salvo excepciones)"}]}},
+    {name:"Fiscalidad avanzada",tags:["invest"],tasks:{"Semana":[{t:"invest",x:"Aprende a compensar pérdidas con ganancias en la declaración de la renta"},{t:"invest",x:"Pérdidas de ETFs pueden compensarse con ganancias durante 4 años"}]}},
+    {name:"Revisión y proyección",tags:["invest","habit"],tasks:{"Fin de semana":[{t:"invest",x:"Con los datos reales de tus ingresos actuales, proyecta tu cartera a 10 años"},{t:"habit",x:"Escribe una carta para ti mismo dentro de 5 años. ¿Qué quieres que diga?"}]}},
+    {name:"Descanso",tags:["habit"],tasks:{"Descanso":[{t:"habit",x:"Invertir con conocimiento elimina el miedo. El miedo es lo que te hace vender en el peor momento."}]}}
+  ]},
+  20:{title:"Revisión total y siguiente nivel",phase:"Fase 3 — Freelance",days:[
+    {name:"Métricas de progreso técnico",tags:["python"],tasks:{"Lunes":[{t:"python",x:"¿Cuántos proyectos tienes en GitHub?"},{t:"python",x:"¿Cuál es el más complejo comparado con la semana 1?"},{t:"python",x:"¿Qué podrías construir hoy que era imposible para ti hace 20 semanas?"}]}},
+    {name:"Métricas de negocio",tags:["habit"],tasks:{"Martes":[{t:"habit",x:"¿Cuántos clientes conseguiste? ¿Cuánto ingresaste en total?"},{t:"habit",x:"¿Cuántas propuestas enviaste? ¿Cuál fue tu tasa de conversión?"}]}},
+    {name:"Métricas de inversión",tags:["invest"],tasks:{"Miércoles":[{t:"invest",x:"¿Cuánto vale tu ETF ahora vs cuando invertiste?"},{t:"invest",x:"¿Cuánto aportaste en total? ¿Cuánto es ganancia del mercado?"},{t:"invest",x:"¿Cuánto tendrías en 10 años si continúas al mismo ritmo?"}]}},
+    {name:"Métricas personales",tags:["habit"],tasks:{"Jueves":[{t:"habit",x:"¿Qué cambió en tu forma de pensar y ver las oportunidades?"},{t:"habit",x:"¿Qué cosas que antes parecían imposibles ya no lo parecen?"},{t:"habit",x:"¿A quién le contarías esto? ¿Podrías ayudar a alguien más a empezar?"}]}},
+    {name:"Los próximos 6 meses",tags:["python","invest","habit"],tasks:{"Viernes":[{t:"python",x:"Aprender Django o FastAPI para construir aplicaciones web completas"},{t:"invest",x:"Meta: llegar a 1.500-2.000€ invertidos entre capital inicial y aportaciones"},{t:"habit",x:"Meta de ingresos freelance: 500-1.000€/mes estables"}]}},
+    {name:"Celebración real",tags:["habit"],tasks:{"Sábado":[{t:"habit",x:"Sal a cenar, compra algo que quieras, llama a alguien importante. Celebra."},{t:"habit",x:"Llevas 20 semanas construyendo algo que antes no existía. Eso merece reconocimiento real."}]}},
+    {name:"Carta para el futuro",tags:["habit"],tasks:{"Domingo":[{t:"habit",x:"Escribe una carta detallada para ti mismo dentro de 1 año."},{t:"habit",x:"Qué quieres haber conseguido. Qué tipo de persona quieres ser. Guárdala."}]}}
+  ]}
+};
+
+const QUOTES = [
+  "La disciplina es elegir entre lo que quieres ahora y lo que quieres más.",
+  "No tienes que ser genial para empezar, pero tienes que empezar para ser genial.",
+  "El éxito no es accidental. Es trabajo duro, perseverancia y amor por lo que haces.",
+  "El interés compuesto es la octava maravilla del mundo. Quien lo entiende, lo gana.",
+  "No esperes. El tiempo nunca será el perfecto. Empieza donde estás.",
+  "Cada experto fue alguna vez un principiante. Lo que te separa es cuántos días seguiste.",
+  "La consistencia supera al talento cuando el talento no es consistente.",
+  "Tu yo de dentro de un año te agradecerá que empieces hoy.",
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let S = {
+  completedDays: JSON.parse(localStorage.getItem('cd') || '{}'),
+  alarms: JSON.parse(localStorage.getItem('al') || JSON.stringify([
+    {id:1,time:"09:00",label:"🌅 Arranque del día — revisa tu plan",on:true},
+    {id:2,time:"19:00",label:"💻 Hora de Python (1 hora de práctica)",on:true},
+    {id:3,time:"21:30",label:"📊 Revisión del día — ¿completaste la tarea?",on:true},
+  ])),
+  nextAlarmId: 4,
+  currentView: 'home',
+  currentDayModal: null,
+};
+
+let deferredInstallPrompt = null;
+
+/* ============================================================
+   PWA INSTALL
+   ============================================================ */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('install-btn').classList.add('visible');
+});
+
+function installPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+}
+
+/* ============================================================
+   SERVICE WORKER
+   ============================================================ */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+if (Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock-time').textContent =
+    now.toLocaleTimeString('es-ES', {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('clock-date').textContent =
+    now.toLocaleDateString('es-ES', {weekday:'short',day:'numeric',month:'short'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ============================================================
+   ALARM CHECKER
+   ============================================================ */
+let lastFiredMinute = -1;
+function checkAlarms() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const t = `${hh}:${mm}`;
+  const min = now.getHours()*60+now.getMinutes();
+  if (min === lastFiredMinute) return;
+  S.alarms.forEach(a => {
+    if (a.on && a.time === t) {
+      fireAlarm(a);
+      lastFiredMinute = min;
+    }
+  });
+}
+setInterval(checkAlarms, 20000);
+
+function fireAlarm(alarm) {
+  showToast('⏰','Alarma', alarm.label);
+  if (Notification.permission === 'granted') {
+    new Notification('Plan de Transformación', {
+      body: alarm.label,
+      icon: './icons/icon-192.png',
+      vibrate: [200,100,200],
+    });
+  }
+}
+
+function showToast(icon, title, msg) {
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-msg').textContent = msg;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function testNotif() {
+  fireAlarm({label:'¡Notificación de prueba! Las alarmas funcionan correctamente.'});
+}
+
+/* ============================================================
+   PROGRESS HELPERS
+   ============================================================ */
+function totalDays() {
+  return Object.values(WEEKS).reduce((s,w) => s+w.days.length, 0);
+}
+function completedCount() {
+  return Object.values(S.completedDays).filter(Boolean).length;
+}
+function streak() {
+  let s=0, total=totalDays();
+  for(let i=total-1;i>=0;i--){
+    const wk=Math.floor(i/7)+1, d=i%7;
+    if(S.completedDays[`${wk}-${d}`]) s++; else break;
+  }
+  return s;
+}
+function completedWeeks() {
+  return Object.keys(WEEKS).filter(wk => {
+    const w=WEEKS[wk];
+    return w.days.every((_,i)=>S.completedDays[`${wk}-${i}`]);
+  }).length;
+}
+
+function updateProgress() {
+  const done=completedCount(), total=totalDays(), pct=Math.round(done/total*100);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('pd').textContent=done;
+  document.getElementById('pp').textContent=pct+'%';
+  document.getElementById('ps').textContent=streak();
+  document.getElementById('hs-days').textContent=done;
+  document.getElementById('hs-streak').textContent=streak()+'🔥';
+  document.getElementById('hs-weeks').textContent=completedWeeks();
+}
+
+/* ============================================================
+   CURRENT DAY FINDER
+   ============================================================ */
+function findCurrentDay() {
+  const weeks = Object.keys(WEEKS).map(Number).sort((a,b)=>a-b);
+  for(let wk of weeks){
+    const w=WEEKS[wk];
+    for(let i=0;i<w.days.length;i++){
+      if(!S.completedDays[`${wk}-${i}`]) return {wk,dayIdx:i};
+    }
+  }
+  return {wk:20, dayIdx:WEEKS[20].days.length-1};
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function navigate(v) {
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('nav-'+v).classList.add('active');
+  S.currentView=v;
+
+  if(v==='home') renderHome();
+  if(v==='plan') renderPlan();
+  if(v==='alarms') renderAlarms();
+}
+
+/* ============================================================
+   HOME RENDER
+   ============================================================ */
+function renderHome() {
+  updateProgress();
+  const {wk,dayIdx}=findCurrentDay();
+  const w=WEEKS[wk], day=w.days[dayIdx];
+
+  document.getElementById('today-week').textContent=`Semana ${wk} · Día ${(wk-1)*7+dayIdx+1}`;
+  document.getElementById('today-name').textContent=day.name;
+
+  // Show first 3 tasks
+  const allTasks=[];
+  Object.values(day.tasks).forEach(ts=>ts.forEach(t=>allTasks.push(t)));
+  const preview=allTasks.slice(0,3);
+  document.getElementById('today-tasks').innerHTML=preview.map(t=>`
+    <div class="today-task">
+      <span class="today-dot dot-${t.t}"></span>
+      <span>${t.x}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('quote-text').textContent=QUOTES[new Date().getDay()%QUOTES.length];
+}
+
+function goToCurrentDay() {
+  navigate('plan');
+  const {wk,dayIdx}=findCurrentDay();
+  setTimeout(()=>{
+    // Open the correct week
+    const wcard=document.getElementById(`wcard-${wk}`);
+    if(wcard){
+      wcard.classList.add('open');
+      wcard.scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(()=>openDayModal(wk,dayIdx),400);
+    }
+  },300);
+}
+
+/* ============================================================
+   PLAN RENDER
+   ============================================================ */
+function renderPlan() {
+  const {wk:curWk, dayIdx:curDay}=findCurrentDay();
+  const phases={
+    "Fase 1 — Python Base":[1,2,3,4,5,6],
+    "Fase 2 — IA y APIs":[7,8,9,10,11,12],
+    "Fase 3 — Freelance":[13,14,15,16,17,18,19,20]
+  };
+
+  let html='';
+  Object.entries(phases).forEach(([phase,weeks])=>{
+    html+=`<div class="phase-header">${phase}</div>`;
+    weeks.forEach(wk=>{
+      const w=WEEKS[wk];
+      const doneDays=w.days.filter((_,i)=>S.completedDays[`${wk}-${i}`]).length;
+      const isCurrent=wk===curWk;
+      const isDone=doneDays===w.days.length;
+      html+=`
+        <div class="week-card ${isCurrent?'current':''} ${isDone?'done':''}" id="wcard-${wk}">
+          <div class="week-card-header" onclick="toggleWeekCard(${wk})">
+            <span class="wc-num">S${wk}</span>
+            <span class="wc-dot"></span>
+            <div class="wc-info">
+              <div class="wc-title">${w.title}</div>
+              <div class="wc-phase">${doneDays}/${w.days.length} días completados</div>
+            </div>
+            <span style="color:var(--muted);font-size:.8rem">${isDone?'✓':isCurrent?'▶':'›'}</span>
+          </div>
+          <div class="wc-body" id="wbody-${wk}">
+            ${w.days.map((day,i)=>{
+              const done=S.completedDays[`${wk}-${i}`];
+              const tagHTML=day.tags.map(t=>`<span class="dr-tag tag-${t}">${t==='python'?'Python':t==='invest'?'Inversión':'Hábito'}</span>`).join('');
+              return `
+                <div class="day-row ${done?'done':''}" onclick="openDayModal(${wk},${i})">
+                  <div class="dr-check">${done?'✓':''}</div>
+                  <div class="dr-info">
+                    <div class="dr-name">${day.name}</div>
+                    <div class="dr-tags">${tagHTML}</div>
+                  </div>
+                  <span class="dr-chevron">›</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    });
+  });
+
+  document.getElementById('plan-content').innerHTML=html;
+
+  // Auto-open current week
+  const cur=document.getElementById(`wcard-${curWk}`);
+  if(cur){
+    cur.classList.add('open');
+    setTimeout(()=>cur.scrollIntoView({behavior:'smooth',block:'start'}),100);
+  }
+}
+
+function toggleWeekCard(wk) {
+  const card=document.getElementById(`wcard-${wk}`);
+  card.classList.toggle('open');
+}
+
+/* ============================================================
+   DAY MODAL
+   ============================================================ */
+function openDayModal(wk, dayIdx) {
+  S.currentDayModal={wk,dayIdx};
+  const w=WEEKS[wk], day=w.days[dayIdx];
+  const globalDay=(wk-1)*7+dayIdx+1;
+  const done=S.completedDays[`${wk}-${dayIdx}`];
+
+  document.getElementById('dm-daynum').textContent=`Semana ${wk} · Día ${globalDay}`;
+  document.getElementById('dm-title').textContent=day.name;
+
+  let bodyHTML='';
+  Object.entries(day.tasks).forEach(([group,tasks])=>{
+    bodyHTML+=`<div class="dm-group">
+      <div class="dm-group-label">${group}</div>
+      ${tasks.map(t=>`
+        <div class="dm-task">
+          <span class="dm-dot" style="background:${t.t==='python'?'var(--blue)':t.t==='invest'?'var(--green)':'var(--amber)'}"></span>
+          <span>${t.x}</span>
+        </div>
+      `).join('')}
+    </div>`;
+  });
+  document.getElementById('dm-body').innerHTML=bodyHTML;
+
+  const btn=document.getElementById('dm-complete-btn');
+  if(done){
+    btn.textContent='✓ Día completado';
+    btn.className='dm-complete-btn is-done';
+  } else {
+    btn.textContent='Marcar como completado';
+    btn.className='dm-complete-btn not-done';
+  }
+
+  document.getElementById('day-modal').classList.add('open');
+}
+
+function toggleDayComplete() {
+  if(!S.currentDayModal) return;
+  const {wk,dayIdx}=S.currentDayModal;
+  const key=`${wk}-${dayIdx}`;
+  S.completedDays[key]=!S.completedDays[key];
+  localStorage.setItem('cd', JSON.stringify(S.completedDays));
+  openDayModal(wk,dayIdx);
+  updateProgress();
+  if(S.currentView==='plan') renderPlan();
+  if(S.completedDays[key]) showToast('✅','¡Día completado!','Sigue así. Cada día cuenta.');
+}
+
+function closeDayModal(e) {
+  if(e.target===document.getElementById('day-modal')) closeDayModalBtn();
+}
+function closeDayModalBtn() {
+  document.getElementById('day-modal').classList.remove('open');
+}
+
+/* ============================================================
+   ALARMS RENDER
+   ============================================================ */
+function renderAlarms() {
+  const list=document.getElementById('alarms-list');
+  list.innerHTML=S.alarms.map(a=>`
+    <div class="alarm-item ${a.on?'on':''}" id="ai-${a.id}">
+      <div class="alarm-item-left">
+        <div class="alarm-time-big">${a.time}</div>
+        <div class="alarm-label-text">${a.label}</div>
+      </div>
+      <div class="alarm-actions">
+        <button class="toggle-sw ${a.on?'on':''}" onclick="toggleAlarm(${a.id})"></button>
+        <button class="alarm-del" onclick="deleteAlarm(${a.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAlarm(id) {
+  const a=S.alarms.find(x=>x.id===id);
+  if(a){ a.on=!a.on; localStorage.setItem('al',JSON.stringify(S.alarms)); renderAlarms(); }
+}
+
+function deleteAlarm(id) {
+  S.alarms=S.alarms.filter(x=>x.id!==id);
+  localStorage.setItem('al',JSON.stringify(S.alarms));
+  renderAlarms();
+}
+
+function addAlarm() {
+  const t=document.getElementById('new-time').value;
+  const l=document.getElementById('new-label').value.trim()||'Alarma personalizada';
+  S.alarms.push({id:S.nextAlarmId++,time:t,label:l,on:true});
+  localStorage.setItem('al',JSON.stringify(S.alarms));
+  document.getElementById('new-label').value='';
+  renderAlarms();
+  showToast('⏰','Alarma añadida',`${t} — ${l}`);
+}
+
+/* ============================================================
+   INVEST CALCULATOR
+   ============================================================ */
+function calcInvest() {
+  const cap=parseFloat(document.getElementById('cap').value)||0;
+  const monthly=parseFloat(document.getElementById('monthly').value)||0;
+  const rate=parseFloat(document.getElementById('rate').value)||8;
+  const years=parseInt(document.getElementById('years').value)||10;
+  const r=rate/100;
+
+  let total=cap;
+  for(let y=0;y<years;y++){
+    total=total*(1+r)+monthly*12;
+  }
+  const invested=cap+monthly*12*years;
+  const gain=total-invested;
+
+  const res=document.getElementById('calc-result');
+  res.className='calc-result show';
+  res.innerHTML=`
+    <div class="cr-row"><span class="cr-lbl">Capital inicial</span><span class="cr-val">${cap.toFixed(0)}€</span></div>
+    <div class="cr-row"><span class="cr-lbl">Total aportado</span><span class="cr-val">${invested.toFixed(0)}€</span></div>
+    <div class="cr-row"><span class="cr-lbl">Ganancia del mercado</span><span class="cr-val">+${gain.toFixed(0)}€</span></div>
+    <div class="cr-row" style="border-top:1px solid var(--border);padding-top:.5rem;margin-top:.25rem">
+      <span class="cr-lbl" style="color:var(--text);font-weight:700">Total final</span>
+      <span class="cr-val" style="font-size:1.2rem">${total.toFixed(0)}€</span>
+    </div>
+  `;
+}
+
+/* ============================================================
+   SPLASH + INIT
+   ============================================================ */
+window.addEventListener('load', () => {
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(()=>document.getElementById('splash').remove(),600);
+  }, 1200);
+
+  renderHome();
+  updateProgress();
+});
+</script>
+</body>
+</html>
